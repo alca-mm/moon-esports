@@ -1,0 +1,51 @@
+/* ==============================================
+   PAGE TRANSITIONS AND SCROLL MOTION
+   Everything here is progressive: without support, or with reduced
+   motion, content is simply there.
+   ============================================== */
+@keyframes page-leave { to { opacity: 0; } }
+/* The new page is uncovered like the terminator moving across the moon. */
+@keyframes page-terminator {
+  from { mask-position: 100% 0; }
+  to   { mask-position: 0 0; }
+}
+@keyframes sweep-in {
+  from { mask-position: 100% 0; }
+  to   { mask-position: 0 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sky        { view-transition-name: sky; }
+  .page       { view-transition-name: page; }
+  .navbar     { view-transition-name: navbar; }
+
+  /* The sky is live: the moon keeps travelling to its next station. */
+  ::view-transition-old(sky)  { display: none; }
+  ::view-transition-new(sky)  { animation: none; }
+  ::view-transition-group(page) { animation: none; }
+  ::view-transition-old(page) { animation: page-leave 180ms ease both; }
+  ::view-transition-new(page) {
+    mix-blend-mode: normal;
+    mask: linear-gradient(100deg, #000 40%, transparent 60%) 100% 0 / 300% 100% no-repeat;
+    animation: page-terminator var(--t-move) var(--ease-out) 60ms both;
+  }
+
+  /* Headlines are lit from the left while they scroll in. */
+  @supports (animation-timeline: view()) {
+    .sweep {
+      mask: linear-gradient(100deg, #000 40%, rgb(0 0 0 / 0.12) 60%) 0 0 / 300% 100% no-repeat;
+      animation: sweep-in linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 32%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}

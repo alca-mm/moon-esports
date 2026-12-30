@@ -84,6 +84,10 @@ export function validateTeamsData(teams: Team[]): string[] {
       for (const player of team.players) {
         const playerId =
           player && typeof player.id === 'string' ? player.id : undefined;
+        // Splash.tsx calculates with these numbers; keywords like "center" would lose the face.
+        if (player?.splashPosition && !/^[\d.]+% [\d.]+%$/.test(player.splashPosition)) {
+          issues.push(`Team "${label}": splashPosition of "${playerId}" must be two percentages.`);
+        }
         if (playerId === undefined) continue;
         if (seenPlayerIds.has(playerId)) {
           issues.push(`Team "${label}" has duplicate player id "${playerId}".`);

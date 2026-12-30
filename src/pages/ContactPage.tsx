@@ -1,105 +1,96 @@
-import { type FormEvent } from 'react';
-import PageShell from '../components/layout/PageShell';
+import { useState, type FormEvent } from 'react';
+import PageHero from '../components/layout/PageHero';
 import Button from '../components/ui/Button';
+import { buildContactMailto, CONTACT_EMAIL } from '../data/contact';
 
 export default function ContactPage() {
-  function handleSubmit(e: FormEvent) {
+  const [submitted, setSubmitted] = useState(false);
+
+  // No backend: the visitor's own mail program sends the message.
+  function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const form = e.currentTarget;
+    // "required" accepts spaces, so trim first and let the browser check again.
+    for (const el of form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea')) {
+      el.value = el.value.trim();
+    }
+    if (!form.reportValidity()) return;
+    const data = new FormData(form);
+    const field = (name: string) => String(data.get(name) ?? '');
+    window.location.href = buildContactMailto({
+      name: field('name'),
+      email: field('email'),
+      subject: field('subject'),
+      message: field('message'),
+    });
+    setSubmitted(true);
   }
 
   return (
-    <PageShell>
-      <div className="page-hero">
-        <div className="container">
-          <span className="page-hero__eyebrow">Schreib uns</span>
-          <h1 className="page-hero__title">Kontakt</h1>
-          <p className="page-hero__sub">
-            Fragen, Bewerbungen, Sponsoring oder Kooperationen – wir freuen uns
-            auf deine Nachricht.
-          </p>
-        </div>
-      </div>
+    <>
+      <PageHero
+        short
+        title="Kontakt"
+        sub="Fragen, Bewerbungen, Sponsoring oder Kooperationen – wir freuen uns auf deine Nachricht."
+        moon={{ phase: 0.75, x: 0.8, y: 0.3, r: 0.2, mobile: { x: 0.82, y: 0.2, r: 0.18 } }}
+      />
 
-      <section className="section">
-        <div className="container">
-          <div className="contact-grid">
-            <div className="contact-info">
-              <div className="contact-info-item">
-                <div className="contact-info-item__icon">✉</div>
-                <div>
-                  <div className="contact-info-item__label">E-Mail</div>
-                  <div className="contact-info-item__value">contact@moon-esports.gg</div>
-                </div>
-              </div>
-              <div className="contact-info-item">
-                <div className="contact-info-item__icon">🎮</div>
-                <div>
-                  <div className="contact-info-item__label">Discord</div>
-                  <div className="contact-info-item__value">discord.gg/moon-esports</div>
-                </div>
-              </div>
-              <div className="contact-info-item">
-                <div className="contact-info-item__icon">𝕏</div>
-                <div>
-                  <div className="contact-info-item__label">Twitter / X</div>
-                  <div className="contact-info-item__value">@MoonEsportsGG</div>
-                </div>
-              </div>
-              <div className="contact-info-item">
-                <div className="contact-info-item__icon">📸</div>
-                <div>
-                  <div className="contact-info-item__label">Instagram</div>
-                  <div className="contact-info-item__value">@moonesports.gg</div>
-                </div>
-              </div>
+      <section className="regolith regolith--horizon contact-section">
+        <div className="container contact-grid">
+          <form className="contact-form" onSubmit={handleSubmit}>
+            <div className="contact-field">
+              <label htmlFor="name">Name</label>
+              <input id="name" name="name" autoComplete="name" type="text" placeholder="Dein Name" required />
+              <span className="contact-field__error">Bitte gib deinen Namen ein.</span>
             </div>
+            <div className="contact-field">
+              <label htmlFor="email">E-Mail</label>
+              <input id="email" name="email" autoComplete="email" type="email" placeholder="deine@email.de" required />
+              <span className="contact-field__error">Bitte gib eine gültige E-Mail-Adresse ein.</span>
+            </div>
+            <div className="contact-field contact-field--wide">
+              <label htmlFor="subject">Betreff</label>
+              <input id="subject" name="subject" type="text" placeholder="Worum geht es?" />
+            </div>
+            <div className="contact-field contact-field--wide">
+              <label htmlFor="message">Nachricht</label>
+              <textarea id="message" name="message" rows={5} placeholder="Deine Nachricht..." required />
+              <span className="contact-field__error">Bitte schreib eine Nachricht.</span>
+            </div>
+            <div className="contact-field--wide">
+              <Button type="submit">Nachricht senden</Button>
+            </div>
+            <p className="contact-status contact-field--wide" role="status">
+              {submitted && (
+                <>
+                  Dein E-Mail-Programm sollte sich jetzt mit der fertigen Nachricht öffnen.
+                  Falls nicht, schreib uns direkt an {CONTACT_EMAIL}.
+                </>
+              )}
+            </p>
+          </form>
 
-            <div className="contact-form">
-              <form onSubmit={handleSubmit}>
-                <div className="form-group">
-                  <label className="form-label" htmlFor="name">Name</label>
-                  <input
-                    id="name"
-                    type="text"
-                    className="form-input"
-                    placeholder="Dein Name"
-                    required
-                  />
-                </div>
-                <div className="form-group">
-                  <label className="form-label" htmlFor="email">E-Mail</label>
-                  <input
-                    id="email"
-                    type="email"
-                    className="form-input"
-                    placeholder="deine@email.de"
-                    required
-                  />
-                </div>
-                <div className="form-group">
-                  <label className="form-label" htmlFor="subject">Betreff</label>
-                  <input
-                    id="subject"
-                    type="text"
-                    className="form-input"
-                    placeholder="Worum geht es?"
-                  />
-                </div>
-                <div className="form-group">
-                  <label className="form-label" htmlFor="message">Nachricht</label>
-                  <textarea
-                    id="message"
-                    className="form-textarea"
-                    placeholder="Deine Nachricht..."
-                    required
-                  />
-                </div>
-                <Button type="submit" variant="primary">Nachricht senden</Button>
-              </form>
+          <dl className="contact-channels">
+            <div>
+              <dt>E-Mail</dt>
+              <dd><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></dd>
             </div>
-          </div>
+            {/* Unverified accounts: plain text, no links. */}
+            <div>
+              <dt>Discord</dt>
+              <dd>discord.gg/moon-esports</dd>
+            </div>
+            <div>
+              <dt>Twitter / X</dt>
+              <dd>@MoonEsportsGG</dd>
+            </div>
+            <div>
+              <dt>Instagram</dt>
+              <dd>@moonesports.gg</dd>
+            </div>
+          </dl>
         </div>
       </section>
-    </PageShell>
+    </>
   );
 }

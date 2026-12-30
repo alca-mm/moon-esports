@@ -1,120 +1,95 @@
 import { useParams, Link } from 'react-router-dom';
-import PageShell from '../components/layout/PageShell';
+import PageHero from '../components/layout/PageHero';
 import PlayerCard from '../components/teams/PlayerCard';
+import { startsWithSymbol } from '../components/teams/symbol';
+import TeamCrest from '../components/teams/TeamCrest';
+import TeamFacts from '../components/teams/TeamFacts';
 import SectionHeading from '../components/ui/SectionHeading';
 import Button from '../components/ui/Button';
+import { BackIcon } from '../components/ui/icons';
+import NotFoundPage from './NotFoundPage';
 import { getTeamBySlug } from '../data/teams';
 
 export default function TeamDetailPage() {
-  const { slug } = useParams<{ slug: string }>();
-  const team = slug ? getTeamBySlug(slug) : undefined;
+  const { slug = '' } = useParams<{ slug: string }>();
+  const team = getTeamBySlug(slug);
 
   if (!team) {
     return (
-      <PageShell>
-        <div className="not-found">
-          <div className="not-found__inner">
-            <span className="not-found__code">404</span>
-            <h1 className="not-found__title">Team nicht gefunden</h1>
-            <p className="not-found__sub">Dieses Team existiert nicht.</p>
-            <Button to="/teams" variant="primary">Alle Teams ansehen</Button>
-          </div>
-        </div>
-      </PageShell>
+      <NotFoundPage
+        title="Team nicht gefunden"
+        sub="Dieses Team existiert nicht."
+        to="/teams"
+        linkLabel="Alle Teams ansehen"
+      />
     );
   }
 
+  const starters = team.players.filter((p) => !p.isSubstitute && !p.staffRole);
+  const extras = team.players.filter((p) => p.isSubstitute || p.staffRole);
+
+  const hasMore = extras.length > 0 || team.achievements.length > 0;
+
   return (
-    <PageShell>
-      <div
-        className="page-hero"
-        style={{ '--team-accent': team.accentColor } as React.CSSProperties}
+    <div
+      className={`team-page${startsWithSymbol(team.name) ? ' has-symbol' : ''}`}
+      style={{ '--team-accent': team.accentColor, '--phase': team.phase } as React.CSSProperties}
+    >
+      <PageHero
+        title={team.name}
+        sub={team.tagline}
+        // The thinner the crescent, the smaller and further left the disc, so that its lit edge stays on screen.
+        moon={{
+          phase: team.phase, tint: team.accentColor, x: 0.66 + team.phase * 0.66, y: 0.5, r: 0.4 + team.phase * 0.5,
+          mobile: { x: 0.3 + team.phase * 1.3, y: 0.16, r: 0.46, opacity: 0.2 },
+        }}
+        nav={<>
+          <Link to="/teams" className="team-back" viewTransition><BackIcon />Zurück zu den Teams</Link>
+          <TeamCrest slug={team.slug} />
+        </>}
       >
+        <p className="team-desc">{team.description}</p>
+        <TeamFacts team={team} />
+        {/* '#' marks a league page that is not known yet. */}
+        {team.primeLeague && team.primeLeague.url !== '#' && (
+          <a href={team.primeLeague.url} className="btn btn--primary team-league" target="_blank" rel="noopener noreferrer">
+            {team.primeLeague.label}{' '}<span className="visually-hidden">(neuer Tab)</span>
+          </a>
+        )}
+      </PageHero>
+
+      <section className="roster">
         <div className="container">
-          <span className="page-hero__eyebrow">
-            <Link to="/teams" style={{ opacity: 0.6, transition: 'opacity 0.2s' }}>Teams</Link>
-            {' / '}{team.name}
-          </span>
-          <h1 className="page-hero__title" style={{ color: team.accentColor }}>
-            {team.name}
-          </h1>
-          <p className="page-hero__sub">{team.tagline} — {team.description}</p>
-          {team.primeLeague && (
-            <a
-              href={team.primeLeague.url}
-              className="prime-league-link"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {team.primeLeague.label} ↗
-            </a>
-          )}
+          <SectionHeading title="Die Spieler" />
         </div>
-      </div>
+        <div className="players-grid" style={{ '--n': starters.length } as React.CSSProperties}>
+          {starters.map((player) => <PlayerCard key={player.id} player={player} />)}
+        </div>
+      </section>
 
-      <section
-        className="section"
-        style={{ '--team-accent': team.accentColor } as React.CSSProperties}
-      >
-        <div className="container">
-          <div className="team-meta-row">
-            <div className="team-meta-item">
-              <div className="team-meta-item__value">{team.tier}</div>
-              <div className="team-meta-item__key">Liga-Stufe</div>
+      <section className={hasMore ? 'regolith section' : undefined}>
+        <div className={`container team-end${hasMore ? '' : ' team-end--night'}`}>
+          {extras.length > 0 && (
+            <div>
+              <SectionHeading title="Substitutes &amp; Staff" />
+              <div className="bench">
+                {extras.map((player) => <PlayerCard key={player.id} player={player} />)}
+              </div>
             </div>
-            <div className="team-meta-item">
-              <div className="team-meta-item__value">{team.founded}</div>
-              <div className="team-meta-item__key">Gegründet</div>
-            </div>
-            <div className="team-meta-item">
-              <div className="team-meta-item__value">{team.players.length}</div>
-              <div className="team-meta-item__key">Spieler</div>
-            </div>
-            <div className="team-meta-item">
-              <div className="team-meta-item__value">DACH</div>
-              <div className="team-meta-item__key">Region</div>
-            </div>
-          </div>
-
-          <SectionHeading label="Kader" title="Die Spieler" />
-          {(() => {
-            const starters = team.players.filter(p => !p.isSubstitute && !p.staffRole);
-            const extras   = team.players.filter(p =>  p.isSubstitute || !!p.staffRole);
-            return (
-              <>
-                <div className="players-grid">
-                  {starters.map(player => <PlayerCard key={player.id} player={player} />)}
-                </div>
-                {extras.length > 0 && (
-                  <>
-                    <div className="roster-section-divider">
-                      <span className="roster-section-divider__label">Substitutes &amp; Staff</span>
-                    </div>
-                    <div className="players-grid">
-                      {extras.map(player => <PlayerCard key={player.id} player={player} />)}
-                    </div>
-                  </>
-                )}
-              </>
-            );
-          })()}
+          )}
 
           {team.achievements.length > 0 && (
-            <div style={{ marginTop: '4rem' }}>
-              <SectionHeading label="Erfolge" title="Errungenschaften" />
-              <ul className="achievements-list">
-                {team.achievements.map((a) => (
-                  <li key={a} className="achievement-item">{a}</li>
-                ))}
+            <div>
+              <SectionHeading title="Errungenschaften" />
+              <ul className="achievements">
+                {team.achievements.map((a) => <li key={a}>{a}</li>)}
               </ul>
             </div>
           )}
 
-          <div style={{ marginTop: '3rem' }}>
-            <Button to="/teams" variant="ghost">← Alle Teams</Button>
-          </div>
+          <Button to="/teams" variant="ghost">Alle Teams</Button>
         </div>
       </section>
-    </PageShell>
+    </div>
   );
 }

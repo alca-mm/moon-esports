@@ -1,64 +1,97 @@
-/* ── Navbar ─────────────────────────────────── */
 .navbar {
   position: fixed;
-  top: 0; left: 0; right: 0;
+  inset: 0 0 auto;
   z-index: 100;
-  height: var(--nav-h);
-  background: rgba(6, 7, 13, 0.88);
-  backdrop-filter: blur(14px);
-  border-bottom: 1px solid var(--c-border);
+  color: var(--blush);
 }
+/* Opaque once the page has moved, so it also reads on the light sections. */
+.navbar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--night-deep);
+}
+@supports (animation-timeline: scroll()) {
+  .navbar::before {
+    animation: navbar-solid linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 8rem;
+  }
+}
+@keyframes navbar-solid { from { opacity: 0; } to { opacity: 1; } }
+
 .navbar__inner {
-  max-width: var(--max-w);
-  margin: 0 auto;
-  padding: 0 2rem;
-  height: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 2rem;
+  gap: 1rem;
+  height: var(--nav-h);
 }
 .navbar__logo {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.7rem;
+  min-height: 2.75rem;
+  text-decoration: none;
+}
+.moon-mark {
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  color: var(--rose);
+}
+.navbar__logo .moon-mark { transition: transform var(--t-move) var(--ease-out); }
+.navbar__logo-text {
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 1.05rem;
-  letter-spacing: 0.04em;
-  flex-shrink: 0;
+  font-size: 1.125rem;
+  font-weight: 850;
+  font-stretch: 130%;
+  white-space: nowrap;
 }
-.navbar__logo-icon { width: 26px; height: 26px; flex-shrink: 0; }
-.navbar__logo-name { color: var(--c-moon); }
-.navbar__logo-org  { color: var(--c-text-2); font-weight: 300; margin-left: 0.2em; }
-.navbar__nav {
-  display: flex;
-  align-items: center;
-  gap: 0.125rem;
-}
+.navbar__logo-text span { font-weight: 400; }
+
+.navbar__nav { display: flex; gap: clamp(0.25rem, 1.6vw, 1.5rem); }
 .navbar__link {
-  font-family: var(--font-display);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--c-text-2);
-  padding: 0.45rem 0.9rem;
-  border-radius: var(--radius);
-  transition: all var(--ease);
   position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-inline: 0.625rem;
+  font-weight: 550;
+  text-decoration: none;
+  white-space: nowrap;
 }
-.navbar__link:hover,
-.navbar__link.active {
-  color: var(--c-text);
-  background: var(--c-accent-gl);
-}
-.navbar__link.active::after {
+/* A small moon rises under the link: outlined on hover, lit on the current page. */
+.navbar__link::after {
   content: '';
   position: absolute;
-  bottom: 3px;
-  left: 0.9rem; right: 0.9rem;
-  height: 1.5px;
-  background: var(--c-accent);
-  border-radius: 1px;
+  bottom: 0.05rem;
+  left: 50%;
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border: 1.5px solid var(--rose);
+  border-radius: 50%;
+  opacity: 0;
+  transform: translate(-50%, 0.4rem);
+  transition: opacity var(--t-fast) ease, transform var(--t-ui) var(--ease-out), background-color var(--t-ui) ease;
+}
+.navbar__link.active::after { background: var(--rose); }
+.navbar__link:is(.active, :focus-visible)::after { opacity: 1; transform: translate(-50%, 0); }
+@media (hover: hover) and (pointer: fine) {
+  .navbar__link:hover::after { opacity: 1; transform: translate(-50%, 0); }
+  .navbar__logo:hover .moon-mark { transform: rotate(-28deg); }
+}
+
+@media (max-width: 639px) {
+  .navbar__logo-text span { display: none; }
+  /* Scrolls sideways instead of the page when the visitor uses very large text. */
+  .navbar__nav { min-width: 0; margin-right: -0.5rem; gap: 0; overflow-x: auto; scrollbar-width: none; }
+  .navbar__link:focus-visible { outline-offset: -3px; }
+  .navbar__link { padding-inline: 0.5rem; font-size: 1rem; }
+  /* The logo already leads home. */
+  .navbar__link:first-child { display: none; }
+}
+@media (max-width: 389px) {
+  .navbar__logo-text { display: none; }
 }

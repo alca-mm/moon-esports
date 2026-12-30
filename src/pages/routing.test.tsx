@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react';
 import TeamsPage from './TeamsPage';
 import NotFoundPage from './NotFoundPage';
 
-// AppRouter uses <BrowserRouter basename="/moon-esports">, which is awkward to
+// AppRouter uses createBrowserRouter with basename "/moon-esports", which is awkward to
 // drive in jsdom (the default test URL "/" doesn't start with the basename).
 // We therefore mirror the relevant route table with MemoryRouter to characterize
 // the catch-all ("*") fallback and that a real path is NOT swallowed by it.

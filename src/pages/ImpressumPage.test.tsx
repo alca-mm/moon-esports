@@ -2,8 +2,8 @@ import { MemoryRouter } from 'react-router-dom';
 import { render, screen } from '@testing-library/react';
 import ImpressumPage from './ImpressumPage';
 
-// Smoke test: ImpressumPage must render the h1 heading (distinct from the footer
-// legal link), the first legal section heading, and the company name "Moon Esports GbR".
+// Smoke test: ImpressumPage must render the h1 heading,
+// the first legal section heading, and the company name "Moon Esports GbR".
 // Regressions pinned: legal page headings and required company disclosure text.
 describe('ImpressumPage', () => {
   it('renders the page heading, first section heading, and company name', () => {
@@ -13,7 +13,7 @@ describe('ImpressumPage', () => {
       </MemoryRouter>,
     );
 
-    // Level-1 heading disambiguates from the Impressum footer nav link
+    // Page heading
     expect(
       screen.getByRole('heading', { name: 'Impressum', level: 1 }),
     ).toBeInTheDocument();

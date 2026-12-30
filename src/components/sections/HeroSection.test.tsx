@@ -2,19 +2,19 @@ import { MemoryRouter } from 'react-router-dom';
 import { render, screen } from '@testing-library/react';
 import HeroSection from './HeroSection';
 
-// Smoke test: HeroSection renders the eyebrow label, hero subtitle copy, and both
+// Smoke test: HeroSection renders the wordmark, hero subtitle copy, and both
 // CTA links. MemoryRouter is required because Button renders Link for the to prop.
-// Regressions pinned: game/region label, tagline, and CTA link hrefs.
+// Regressions pinned: wordmark read as one name, tagline, and CTA link hrefs.
 describe('HeroSection', () => {
-  it('renders the eyebrow, subtitle, and both CTA links', () => {
+  it('renders the wordmark, subtitle, and both CTA links', () => {
     render(
       <MemoryRouter>
         <HeroSection />
       </MemoryRouter>,
     );
 
-    // Game and region label above the hero title
-    expect(screen.getByText('League of Legends · DACH')).toBeInTheDocument();
+    // MOON is split around the eclipse but must still be read as one word.
+    expect(screen.getByRole('heading', { name: 'MOON ESPORTS', level: 1 })).toBeInTheDocument();
 
     // Hero tagline — matches the start of the longer subtitle paragraph
     expect(screen.getByText(/Drei Teams\. Eine Vision\./)).toBeInTheDocument();

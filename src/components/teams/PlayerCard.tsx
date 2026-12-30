@@ -1,159 +1,87 @@
-import { useState } from 'react';
 import { type Player, type PlayerSocials } from '../../types/teams';
+import { Flag, SocialIcon } from '../ui/icons';
 import RoleBadge from './RoleBadge';
+import Splash from './Splash';
 
 interface PlayerCardProps {
   player: Player;
 }
 
-const nationalityFlag: Record<string, string> = {
-  DE: '🇩🇪',
-  AT: '🇦🇹',
-  CH: '🇨🇭',
+const countryNames: Record<string, string> = { DE: 'Deutschland', AT: 'Österreich', CH: 'Schweiz' };
+
+const socialLabels: Record<keyof PlayerSocials, string> = {
+  opgg: 'OP.GG',
+  x: 'X',
+  twitch: 'Twitch',
+  instagram: 'Instagram',
+  discord: 'Discord',
 };
-
-const socialConfig: Record<
-  keyof PlayerSocials,
-  { label: string; color: string; bg: string }
-> = {
-  x:         { label: 'X',       color: '#e7e9ea', bg: 'rgba(231,233,234,0.08)' },
-  twitch:    { label: 'Twitch',  color: '#9146ff', bg: 'rgba(145,70,255,0.1)'   },
-  instagram: { label: 'IG',      color: '#e1306c', bg: 'rgba(225,48,108,0.1)'   },
-  opgg:      { label: 'OP.GG',   color: '#5c74e0', bg: 'rgba(92,116,224,0.1)'   },
-  discord:   { label: 'Discord', color: '#5865f2', bg: 'rgba(88,101,242,0.1)'   },
-};
-
-function SocialLinks({ socials }: { socials: PlayerSocials }) {
-  const keys = (Object.keys(socialConfig) as (keyof PlayerSocials)[])
-    .filter((k) => k !== 'opgg' && socials[k]);
-
-  const opggCfg = socialConfig.opgg;
-  const opggUrl = socials.opgg && socials.opgg !== '#' ? socials.opgg : '#';
-  const hasRealOpgg = opggUrl !== '#';
-
-  return (
-    <div className="player-card__socials">
-      {keys.map((key) => {
-        const cfg = socialConfig[key];
-        return (
-          <a
-            key={key}
-            href={socials[key]}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="player-card__social-link"
-            style={{ color: cfg.color, background: cfg.bg }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            {cfg.label}
-          </a>
-        );
-      })}
-      <a
-        href={opggUrl}
-        className="player-card__social-link"
-        style={{ color: opggCfg.color, background: opggCfg.bg }}
-        {...(hasRealOpgg ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-        onClick={(e) => {
-          e.stopPropagation();
-          if (!hasRealOpgg) e.preventDefault();
-        }}
-      >
-        {opggCfg.label}
-      </a>
-    </div>
-  );
-}
 
 export default function PlayerCard({ player }: PlayerCardProps) {
-  const [imgFailed, setImgFailed] = useState(false);
-
-  const hasImage = Boolean(player.splashImage) && !imgFailed;
-  const imgStyle: React.CSSProperties = {
-    objectPosition: player.splashPosition ?? 'center',
-  };
-  const bgStyle = player.splashSize
-    ? ({ '--splash-scale': player.splashSize } as React.CSSProperties)
-    : undefined;
+  // '#' marks a profile that is not known yet: it gets no link.
+  const links = (Object.keys(socialLabels) as (keyof PlayerSocials)[]).flatMap((key) => {
+    const url = player.socials?.[key];
+    return url && url !== '#' ? [{ key, url, label: socialLabels[key] }] : [];
+  });
+  const status = player.staffRole ?? (player.isSubstitute ? 'Substitute' : undefined);
+  const country = player.nationality && countryNames[player.nationality];
+  const details = [
+    { label: 'Name', value: player.realName },
+    { label: 'Rolle', value: status && player.role },
+    { label: 'Champion', value: player.champion },
+    { label: 'Skin', value: player.skinName },
+    { label: 'Herkunft', value: country ? <><Flag country={player.nationality!} />{country}</> : player.nationality },
+    { label: 'Alter', value: player.age && `${player.age} Jahre` },
+  ].filter(({ value }) => value);
 
   return (
-    <div className="player-card">
-      {/* ── Background ──────────────────────── */}
-      <div className="player-card__bg" style={bgStyle}>
-        {hasImage ? (
-          <img
-            className="player-card__bg-img"
-            src={player.splashImage}
-            alt=""
-            aria-hidden="true"
-            style={imgStyle}
-            onError={() => setImgFailed(true)}
-          />
-        ) : (
-          <div className="player-card__bg-fallback">
-            {player.gamertag.slice(0, 2).toUpperCase()}
-          </div>
-        )}
-      </div>
+    // Without a link inside, the card itself takes focus so keyboards can open the panel.
+    <div
+      className="player-card"
+      role="group"
+      aria-label={player.gamertag}
+      tabIndex={links.length === 0 ? 0 : undefined}
+    >
+      <Splash player={player} wide={!status} />
 
-      {/* ── Top: role badge + status ─────────── */}
-      <div className="player-card__top">
-        {player.isSubstitute ? (
-          <span className="player-card__badge player-card__badge--staff">
-            {player.staffRole ?? 'Substitute'}
-          </span>
-        ) : (
-          <>
-            {player.role && <RoleBadge role={player.role} />}
-            {player.staffRole && (
-              <span className="player-card__badge player-card__badge--staff">
-                {player.staffRole}
-              </span>
-            )}
-          </>
-        )}
-      </div>
+      {/* Resting name: the panel rises over it and repeats it */}
+      <div className="player-card__name" aria-hidden="true">{player.gamertag}</div>
 
-      {/* ── Always-visible IGN (fades on hover) ─ */}
-      <div className="player-card__name-bar">
-        <span className="player-card__ign">{player.gamertag}</span>
-      </div>
+      {!status && player.role && <RoleBadge role={player.role} />}
 
-      {/* ── Hover info panel (slides up) ──────── */}
       <div className="player-card__panel">
-        <div className="player-card__gamertag">{player.gamertag}</div>
+        <h3 className="player-card__gamertag">{player.gamertag}</h3>
+        {status && <p className="player-card__status">{status}</p>}
+        {player.summonerName && <p className="player-card__summoner">{player.summonerName}</p>}
 
-        {player.summonerName && (
-          <div className="player-card__summoner">{player.summonerName}</div>
+        {details.length > 0 && (
+          <dl className="player-card__details">
+            {details.map(({ label, value }) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
         )}
 
-        {player.realName && (
-          <div className="player-card__realname">{player.realName}</div>
-        )}
-
-        {player.champion && (
-          <div className="player-card__champion">
-            {player.champion}
-            {player.skinName && (
-              <span className="player-card__skin"> · {player.skinName}</span>
-            )}
+        {links.length > 0 && (
+          <div className="player-card__socials">
+            {links.map(({ key, url, label }) => (
+              <a
+                key={key}
+                href={url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="player-card__link"
+                aria-label={`${label} von ${player.gamertag} (neuer Tab)`}
+              >
+                <SocialIcon name={key} />
+                {label}
+              </a>
+            ))}
           </div>
         )}
-
-        {(player.nationality || player.age) && (
-          <div className="player-card__details">
-            {player.nationality && (
-              <span className="player-card__flag">
-                {nationalityFlag[player.nationality] ?? player.nationality}
-              </span>
-            )}
-            {player.age && (
-              <span className="player-card__age">{player.age} J.</span>
-            )}
-          </div>
-        )}
-
-        <SocialLinks socials={player.socials ?? {}} />
       </div>
     </div>
   );

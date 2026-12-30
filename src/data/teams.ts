@@ -1,6 +1,4 @@
-export type { Role, PlayerSocials, Player, Team } from '../types/teams';
-import type { Team } from '../types/teams';
-import { validateTeamsData } from './validateTeamsData';
+import type { Player, Team } from '../types/teams';
 
 export const teams: Team[] = [
   {
@@ -11,7 +9,8 @@ export const teams: Team[] = [
     tagline: 'Im Aufbau',
     description:
       'MOON Mothlings ist ein neu gegründetes League-of-Legends-Team aus der DACH-Region. Das Team befindet sich im Aufbau und bereitet sich auf die ersten offiziellen Matches vor.',
-    accentColor: '#82aee0',
+    accentColor: '#eba2d4',
+    phase: 0.13,
     founded: '2026',
     players: [
       {
@@ -24,7 +23,7 @@ export const teams: Team[] = [
         skinId: 20,
         skinName: 'Choo-Choo Ornn',
         splashImage: 'https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Ornn_20.jpg',
-        splashPosition: 'center',
+        splashPosition: '55% 24%',
         socials: {
           opgg: 'https://op.gg/de/lol/summoners/euw/MOON%20Pazu-top',
         },
@@ -39,7 +38,7 @@ export const teams: Team[] = [
         skinId: 33,
         skinName: 'Primordian Aatrox',
         splashImage: 'https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Aatrox_33.jpg',
-        splashPosition: 'center',
+        splashPosition: '52% 33%',
         socials: {
           opgg: 'https://op.gg/de/lol/summoners/euw/T1%20Oner-KRT1',
         },
@@ -54,7 +53,8 @@ export const teams: Team[] = [
         skinId: 86,
         skinName: 'Immortalized Legend Ahri',
         splashImage: 'https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Ahri_86.jpg',
-        splashPosition: 'center',
+        splashPosition: '52% 16%',
+        splashSize: '115%',
         socials: {
           opgg: 'https://op.gg/de/lol/summoners/euw/MOON%20Tomoe-FRAUD',
         },
@@ -69,8 +69,8 @@ export const teams: Team[] = [
         skinId: 20,
         skinName: 'PROJECT: Jinx',
         splashImage: 'https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Jinx_20.jpg',
-        splashPosition: '42% 15%',
-        splashSize: '115%',
+        splashPosition: '54% 20%',
+        splashSize: '120%',
         socials: {
           opgg: 'https://op.gg/de/lol/summoners/euw/moon%20znoosle-uwu',
         },
@@ -85,7 +85,7 @@ export const teams: Team[] = [
         skinId: 8,
         skinName: 'Astronaut Bard',
         splashImage: 'https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Bard_8.jpg',
-        splashPosition: '48% center',
+        splashPosition: '51% 29%',
         socials: {
           opgg: 'https://op.gg/de/lol/summoners/euw/Ippondatara-enni',
         },
@@ -101,8 +101,8 @@ export const teams: Team[] = [
         skinId: 5,
         skinName: 'Star Guardian Rakan',
         splashImage: 'https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Rakan_5.jpg',
-        splashPosition: '60% 28%',
-        splashSize: '130%',
+        splashPosition: '58% 24%',
+        splashSize: '115%',
         socials: { opgg: '#' },
       },
       {
@@ -115,7 +115,8 @@ export const teams: Team[] = [
         skinId: 22,
         skinName: 'Battle Academia Caitlyn',
         splashImage: 'https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Caitlyn_22.jpg',
-        splashPosition: 'center center',
+        splashPosition: '59% 17%',
+        splashSize: '130%',
         socials: { opgg: '#' },
       },
     ],
@@ -130,7 +131,8 @@ export const teams: Team[] = [
     tagline: 'Das Licht in der Dunkelheit',
     description:
       'Nightlights ist ein League-of-Legends-Team aus der DACH-Region im Emerald- bis Diamond-Bereich.',
-    accentColor: '#e8a840',
+    accentColor: '#f0b458',
+    phase: 0.42,
     founded: '12.12.2025',
     players: [
       {
@@ -142,7 +144,7 @@ export const teams: Team[] = [
         skinId: 5,
         skinName: 'Infernal Nasus',
         splashImage: 'https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Nasus_5.jpg',
-        splashPosition: '42% center',
+        splashPosition: '66% 17%',
         socials: { opgg: '#' },
       },
       {
@@ -154,7 +156,7 @@ export const teams: Team[] = [
         skinId: 1,
         skinName: 'Dark Valkyrie Diana',
         splashImage: 'https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Diana_1.jpg',
-        splashPosition: 'center',
+        splashPosition: '65% 19%',
         socials: { opgg: '#' },
       },
       {
@@ -166,7 +168,7 @@ export const teams: Team[] = [
         skinId: 6,
         skinName: 'Star Guardian Syndra',
         splashImage: 'https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Syndra_6.jpg',
-        splashPosition: 'center',
+        splashPosition: '30% 21%',
         socials: { opgg: '#' },
       },
       {
@@ -178,7 +180,7 @@ export const teams: Team[] = [
         skinId: 1,
         skinName: 'High Noon Jhin',
         splashImage: 'https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Jhin_1.jpg',
-        splashPosition: '55% center',
+        splashPosition: '66% 21%',
         socials: { opgg: '#' },
       },
       {
@@ -190,7 +192,7 @@ export const teams: Team[] = [
         skinId: 6,
         skinName: 'Star Guardian Lux',
         splashImage: 'https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Lux_6.jpg',
-        splashPosition: 'center',
+        splashPosition: '64% 17%',
         socials: { opgg: '#' },
       },
     ],
@@ -205,7 +207,8 @@ export const teams: Team[] = [
     tagline: 'Unter dem Mondlicht',
     description:
       'EnviXus Luna ist ein aufstrebendes League-of-Legends-Team unter dem Banner von Moon Esports. Mit kosmischem Spirit kämpft das Team durch die Gold- und Platin-Ligen der DACH-Region.',
-    accentColor: '#7ba8d4',
+    accentColor: '#9cc3f5',
+    phase: 0.25,
     founded: '2025',
     players: [
       {
@@ -217,7 +220,7 @@ export const teams: Team[] = [
         skinId: 7,
         skinName: 'Dark Star Jarvan IV',
         splashImage: 'https://ddragon.leagueoflegends.com/cdn/img/champion/splash/JarvanIV_7.jpg',
-        splashPosition: 'center',
+        splashPosition: '47% 29%',
         socials: { opgg: '#' },
       },
       {
@@ -229,7 +232,8 @@ export const teams: Team[] = [
         skinId: 2,
         skinName: 'Odyssey Kayn',
         splashImage: 'https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Kayn_2.jpg',
-        splashPosition: '40% center',
+        splashPosition: '50% 13%',
+        splashSize: '130%',
         socials: { opgg: '#' },
       },
       {
@@ -241,7 +245,7 @@ export const teams: Team[] = [
         skinId: 1,
         skinName: 'Spirit Blossom Yone',
         splashImage: 'https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Yone_1.jpg',
-        splashPosition: 'center',
+        splashPosition: '51% 23%',
         socials: { opgg: '#' },
       },
       {
@@ -253,7 +257,8 @@ export const teams: Team[] = [
         skinId: 1,
         skinName: 'Cosmic Dusk Xayah',
         splashImage: 'https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Xayah_1.jpg',
-        splashPosition: '52% center',
+        splashPosition: '19% 44%',
+        splashSize: '135%',
         socials: { opgg: '#' },
       },
       {
@@ -265,7 +270,7 @@ export const teams: Team[] = [
         skinId: 7,
         skinName: 'Star Guardian Soraka',
         splashImage: 'https://ddragon.leagueoflegends.com/cdn/img/champion/splash/Soraka_7.jpg',
-        splashPosition: 'center',
+        splashPosition: '68% 20%',
         socials: { opgg: '#' },
       },
     ],
@@ -274,13 +279,19 @@ export const teams: Team[] = [
   },
 ];
 
-if (import.meta.env.DEV) {
-  const issues = validateTeamsData(teams);
-  if (issues.length > 0) {
-    console.warn(`[teams data] ${issues.length} validation issue(s):\n- ${issues.join('\n- ')}`);
-  }
-}
+/** From the lowest to the highest tier, the order in which the moon waxes. */
+export const teamsByPhase = [...teams].sort((a, b) => a.phase - b.phase);
 
 export function getTeamBySlug(slug: string): Team | undefined {
   return teams.find((t) => t.slug === slug);
+}
+
+/** The same skin as Riot's 308x560 portrait: about a quarter of the splash art's file size. */
+export function portraitArt(player: Player): string | undefined {
+  return player.splashImage?.replace('/splash/', '/loading/');
+}
+
+/** Players including substitutes. Pure staff (coaches) has no in-game role. */
+export function countPlayers(team: Team): number {
+  return team.players.filter((p) => p.role).length;
 }

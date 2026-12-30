@@ -19,6 +19,9 @@ coverage
 /playwright/.cache/
 .playwright-mcp/
 
+# Local Claude Code settings
+.claude/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
@@ -36,5 +39,5 @@ coverage
 !/README.md
 
 # Local change/analysis notes under docs/changes/ — keep on disk for reference, never commit.
-# (Already covered by *.md above; listed explicitly to document intent.)
-docs/changes/*.md
+# (Also covers screenshots next to the notes.)
+docs/changes/

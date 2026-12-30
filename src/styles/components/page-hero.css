@@ -1,0 +1,20 @@
+/* Opening of every subpage: the headline stands in the sky, the moon beside it. */
+.page-hero {
+  display: flex;
+  align-items: flex-end;
+  min-height: min(76svh, 46rem);
+  padding: calc(var(--nav-h) + 5rem) 0 clamp(3rem, 7vw, 6rem);
+}
+.page-hero--short { min-height: min(52svh, 30rem); }
+.page-hero__title { max-width: 15ch; }
+.page-hero__sub {
+  max-width: 38rem;
+  margin-top: 1.5rem;
+  font-size: var(--fs-lead);
+  line-height: 1.45;
+}
+.page-hero__extra { margin-top: 2rem; }
+@media (max-width: 767px) {
+  .page-hero { min-height: min(82svh, 40rem); }
+  .page-hero--short { min-height: min(56svh, 24rem); }
+}

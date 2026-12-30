@@ -16,6 +16,7 @@ function makeTeam(overrides: Partial<Team> = {}): Team {
     tagline: 'A tagline',
     description: 'A description',
     accentColor: '#ffffff',
+    phase: 0.5,
     founded: '2025',
     players: [makePlayer()],
     achievements: [],
@@ -74,6 +75,12 @@ describe('validateTeamsData', () => {
     });
     const issues = validateTeamsData([team]);
     expect(issues.some((m) => m.includes('same'))).toBe(true);
+  });
+
+  it('flags a splashPosition that is not two percentages', () => {
+    const at = (splashPosition: string) => validateTeamsData([makeTeam({ players: [makePlayer({ splashPosition })] })]);
+    expect(at('48% 30%')).toEqual([]);
+    expect(at('70% center')).toHaveLength(1);
   });
 
   it('collects multiple problems at once without throwing', () => {

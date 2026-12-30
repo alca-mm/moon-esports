@@ -1,96 +1,97 @@
-/* ── Teams Grid ──────────────────────────────── */
-.teams-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 1.5rem;
-}
+/* ── Team rows ──────────────────────────────────
+   One screen per team; the moon behind it waxes from row to row, and so
+   do the letters of the name. */
+.teams { padding-block: var(--section) calc(var(--section) / 2); }
 
-/* ── Team Card ──────────────────────────────── */
-.team-card {
-  position: relative;
-  background: var(--c-surface);
-  border: 1px solid var(--c-border);
-  border-radius: var(--rad-lg);
-  padding: 2rem;
-  overflow: hidden;
-  transition: border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
-  display: flex;
-  flex-direction: column;
-}
-.team-card::before {
-  content: '';
-  position: absolute;
-  top: 0; left: 0; right: 0;
-  height: 2px;
-  background: var(--team-accent, var(--c-accent));
-  opacity: 0.75;
-}
-.team-card:hover {
-  border-color: var(--c-border-2);
-  transform: translateY(-4px);
-  box-shadow: 0 16px 48px rgba(0,0,0,0.45);
-}
-.team-card__tier {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  font-family: var(--font-display);
-  font-size: 0.62rem;
-  font-weight: 600;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--team-accent, var(--c-accent));
-  margin-bottom: 1rem;
-}
-.team-card__tier::before {
-  content: '';
-  width: 6px; height: 6px;
-  border-radius: 50%;
-  background: var(--team-accent, var(--c-accent));
-  box-shadow: 0 0 6px var(--team-accent, var(--c-accent));
-}
+.team-card { position: relative; padding-block: clamp(3.5rem, 8vw, 6rem); }
+.team-card__inner { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.75rem; }
 .team-card__name {
-  font-size: 1.45rem;
-  font-weight: 700;
-  color: var(--c-text);
-  margin-bottom: 0.2rem;
+  font-size: clamp(1.75rem, 0.1rem + 4.7vw, 4.375rem);
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+/* Team names wax with the phase of their moon. */
+:is(.team-name, .team-page .page-hero__title) {
+  font-stretch: calc(95% + var(--phase) * 110%);
+  font-weight: calc(620 + var(--phase) * 500);
+}
+/* The emoji in a name becomes a flat sign in the team colour. */
+.has-symbol :is(.team-name, .page-hero__title)::first-letter {
+  font-size: 0.6em;
+  color: transparent;
+  text-shadow: 0 0 0 var(--team-accent);
 }
 .team-card__tagline {
-  font-size: 0.82rem;
-  color: var(--team-accent, var(--c-accent));
-  margin-bottom: 1rem;
-  font-style: italic;
-  opacity: 0.75;
-}
-.team-card__desc {
-  font-size: 0.88rem;
-  color: var(--c-text-2);
-  line-height: 1.65;
-  flex: 1;
-  margin-bottom: 1.75rem;
-}
-.team-card__footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-top: 1px solid var(--c-border);
-  padding-top: 1.25rem;
-}
-.team-card__meta {
-  font-size: 0.75rem;
-  color: var(--c-text-3);
-  font-family: var(--font-display);
-}
-.team-card__link {
-  font-family: var(--font-display);
-  font-size: 0.7rem;
+  margin-top: 1rem;
+  color: var(--team-accent);
+  font-size: var(--fs-lead);
   font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--team-accent, var(--c-accent));
+}
+.team-card__desc { max-width: min(36rem, 100%); margin-bottom: 1.75rem; }
+
+/* Stretches the link over the row, so the whole row is clickable */
+.team-card__link { margin-top: 2rem; }
+.team-card__link::after { content: ''; position: absolute; inset: 0; }
+/* The press transform would shrink that area to the button and lose the click */
+.team-card__link:active { transform: none; }
+
+/* The five starters, standing in front of their moon */
+.team-card__art {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
-  transition: gap 0.2s ease;
+  gap: clamp(0.25rem, 0.6vw, 0.625rem);
+  height: clamp(13rem, 42vw, 22rem);
 }
-.team-card__link:hover { gap: 0.7rem; }
+.team-card__art .splash { flex: 1; height: 100%; }
+.team-card__art .splash:is(:nth-child(2), :nth-child(4)) { height: 88%; }
+.team-card__art .splash:is(:first-child, :last-child) { height: 64%; }
+
+.team-facts { display: flex; flex-wrap: wrap; gap: 1rem 2.25rem; }
+@media (min-width: 20em) and (max-width: 63.99em) {
+  .team-facts { display: grid; grid-template-columns: repeat(2, auto); justify-content: start; }
+}
+.team-facts dt { font-size: var(--fs-small); }
+.team-facts dd { font-weight: 650; }
+
+@media (min-width: 46em) {
+  .team-card { display: grid; align-items: center; }
+  .team-card__desc { max-width: min(36rem, 45vw); }
+  .team-card__inner {
+    grid-template: auto auto / minmax(0, 3fr) minmax(0, 2fr);
+    column-gap: 3vw;
+    align-content: center;
+  }
+  .team-card__head { align-self: end; }
+  .team-card__body { align-self: start; }
+  .team-card__art { grid-area: 1 / 2 / span 2; align-self: center; height: min(62svh, 66vw, 38rem); }
+}
+@media (min-width: 64em) { .team-card { min-height: min(88svh, 56rem); } }
+
+/* They rise in front of the moon while the row scrolls in, the middle one first. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .team-card { view-timeline: --row; }
+    .team-card__art .splash {
+      animation: art-rise linear both;
+      animation-timeline: --row;
+      animation-range: entry 45% entry 85%;
+      &:is(:nth-child(2), :nth-child(4)) { animation-range: entry 55% entry 95%; }
+      &:is(:first-child, :last-child) { animation-range: entry 65% entry 100%; }
+    }
+  }
+}
+@keyframes art-rise { from { clip-path: inset(100% 0 0); } to { clip-path: inset(0); } }
+
+/* Tablets: text and moon share the space, so the text side lies in shadow. */
+@media (min-width: 46em) and (max-width: 80em) {
+  .team-page .page-hero { position: relative; }
+  .team-page .page-hero > * { position: relative; }
+  .team-card__inner { z-index: 0; } /* as a grid item it needs no position */
+  .team-page .page-hero::before, .team-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgb(18 14 42 / 0.82) 45%, transparent 75%);
+    mask: linear-gradient(transparent, #000 25% 80%, transparent);
+  }
+}

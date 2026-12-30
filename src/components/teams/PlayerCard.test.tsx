@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { type Player } from '../../types/teams';
 import PlayerCard from './PlayerCard';
 
@@ -18,11 +18,13 @@ describe('PlayerCard', () => {
     // No splashImage -> initials fallback ("MO") instead of an <img>.
     expect(screen.getByText('MO')).toBeInTheDocument();
     expect(container.querySelector('img')).toBeNull();
+    // Nothing known -> no empty detail list either.
+    expect(container.querySelector('dl')).toBeNull();
     // No role / staffRole / isSubstitute -> no role badge is rendered.
     expect(container.querySelector('.role-badge')).toBeNull();
   });
 
-  it('does not turn a placeholder "#" op.gg value into an active external link', () => {
+  it('renders no link for a placeholder "#" profile and makes the card itself focusable', () => {
     const player: Player = {
       id: 'sub-1',
       gamertag: 'Benchy',
@@ -31,11 +33,9 @@ describe('PlayerCard', () => {
 
     render(<PlayerCard player={player} />);
 
-    const opgg = screen.getByText('OP.GG').closest('a');
-    expect(opgg).not.toBeNull();
-    // Placeholder: href stays "#" and the link is NOT opened in a new tab.
-    expect(opgg).toHaveAttribute('href', '#');
-    expect(opgg).not.toHaveAttribute('target');
+    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    // Without a link the card takes focus, otherwise keyboards could not open the panel.
+    expect(screen.getByRole('group', { name: 'Benchy' })).toHaveAttribute('tabindex', '0');
   });
 
   it('renders a real op.gg value as an external link opened in a new tab', () => {
@@ -48,9 +48,11 @@ describe('PlayerCard', () => {
 
     render(<PlayerCard player={player} />);
 
-    const opgg = screen.getByText('OP.GG').closest('a');
+    const opgg = screen.getByRole('link', { name: 'OP.GG von Starlight (neuer Tab)' });
     expect(opgg).toHaveAttribute('href', url);
     expect(opgg).toHaveAttribute('target', '_blank');
+    // The link is the tab stop, so the card must not add a second one.
+    expect(screen.getByRole('group', { name: 'Starlight' })).not.toHaveAttribute('tabindex');
   });
 
   it('renders provided non-op.gg socials (e.g. Twitch) as external links', () => {
@@ -63,12 +65,52 @@ describe('PlayerCard', () => {
 
     render(<PlayerCard player={player} />);
 
-    const link = screen.getByText('Twitch').closest('a');
+    const link = screen.getByRole('link', { name: 'Twitch von Comet (neuer Tab)' });
     expect(link).toHaveAttribute('href', twitch);
     expect(link).toHaveAttribute('target', '_blank');
+    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
   });
 
-  it('shows a substitute badge for a substitute without a role badge', () => {
+  it('names champion, skin, country and age, because the art itself has no alt text', () => {
+    const player: Player = {
+      id: 'full-1',
+      gamertag: 'Halo',
+      role: 'Mid',
+      nationality: 'AT',
+      age: 21,
+      champion: 'Ahri',
+      skinName: 'Immortalized Legend Ahri',
+      splashImage: '/splash/Ahri_86.jpg',
+    };
+
+    const { container } = render(<PlayerCard player={player} />);
+
+    for (const text of ['Ahri', 'Immortalized Legend Ahri', 'Österreich', '21 Jahre']) {
+      expect(screen.getByText(text)).toBeInTheDocument();
+    }
+    expect(container.querySelector('.role-badge--Mid')).not.toBeNull();
+    // Small portrait by default, the large splash art only for wide screens.
+    expect(container.querySelector('img')).toHaveAttribute('src', '/loading/Ahri_86.jpg');
+    expect(container.querySelector('img')).toHaveAttribute('alt', '');
+    expect(container.querySelector('source')).toHaveAttribute('srcset', '/splash/Ahri_86.jpg');
+  });
+
+  it('shows a country code without a known name as it is', () => {
+    render(<PlayerCard player={{ id: 'nat-1', gamertag: 'Orbit', nationality: 'DACH' }} />);
+    expect(screen.getByText('DACH')).toBeInTheDocument();
+  });
+
+  it('falls back to the initials when the splash image fails to load', () => {
+    const player: Player = { id: 'img-1', gamertag: 'Eclipse', splashImage: '/broken.jpg' };
+
+    const { container } = render(<PlayerCard player={player} />);
+    fireEvent.error(container.querySelector('img')!);
+
+    expect(container.querySelector('img')).toBeNull();
+    expect(screen.getByText('EC')).toBeInTheDocument();
+  });
+
+  it('shows the status of a substitute without a role badge', () => {
     const player: Player = {
       id: 'sub-2',
       gamertag: 'Reserve',
@@ -78,7 +120,7 @@ describe('PlayerCard', () => {
 
     const { container } = render(<PlayerCard player={player} />);
 
-    // Substitutes show the staff badge ("Substitute"), not the role badge.
+    // Substitutes show their status ("Substitute"), not the role badge.
     expect(screen.getByText('Substitute')).toBeInTheDocument();
     expect(container.querySelector('.role-badge')).toBeNull();
   });

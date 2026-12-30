@@ -1,39 +1,41 @@
-/* ── Buttons ────────────────────────────────── */
 .btn {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  justify-content: center;
+  min-height: 3.25rem;
   padding: 0.75rem 1.75rem;
-  font-family: var(--font-display);
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  border-radius: var(--radius);
-  transition: all var(--ease);
+  border: 1.5px solid transparent;
+  border-radius: var(--r-pill);
+  font-weight: 650;
+  line-height: 1.2;
+  text-decoration: none;
   cursor: pointer;
-  border: none;
-  white-space: nowrap;
+  transition:
+    background-size 420ms var(--ease-out),
+    color var(--t-fast) ease,
+    border-color var(--t-fast) ease,
+    transform var(--t-fast) var(--ease-out);
 }
+.btn:active { transform: scale(0.97); }
+
+/* Hover: light travels across the button like the terminator across the disc. */
 .btn--primary {
-  background: var(--c-accent);
-  color: #fff;
-  border: 1px solid var(--c-accent);
+  color: var(--c-btn-text);
+  background: radial-gradient(circle farthest-side at 0 50%, var(--c-btn-hover, var(--blush)) 98%, transparent) 0 50% / 0 400% no-repeat var(--c-btn-bg);
 }
-.btn--primary:hover {
-  background: var(--c-accent-2);
-  border-color: var(--c-accent-2);
-  box-shadow: 0 0 28px var(--c-accent-gl);
-  transform: translateY(-1px);
-}
+.regolith .btn--primary { --c-btn-hover: var(--c-accent); }
 .btn--ghost {
-  background: transparent;
   color: var(--c-text);
-  border: 1px solid var(--c-border-2);
+  border-color: var(--c-text);
+  background: transparent;
 }
-.btn--ghost:hover {
-  border-color: var(--c-accent);
-  color: var(--c-accent-2);
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .btn--primary:hover { background-size: 220% 400%; }
+  .btn--ghost:hover   { background: var(--c-text); color: var(--c-bg); }
 }
-.btn--sm { padding: 0.5rem 1.25rem; font-size: 0.72rem; }
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.875rem;
+}

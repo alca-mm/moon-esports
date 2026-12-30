@@ -1,16 +1,16 @@
-import PageShell from '../components/layout/PageShell';
+import PageHero from '../components/layout/PageHero';
+import { CONTACT_EMAIL } from '../data/contact';
 
 export default function ImpressumPage() {
   return (
-    <PageShell>
-      <div className="page-hero">
-        <div className="container">
-          <span className="page-hero__eyebrow">Rechtliches</span>
-          <h1 className="page-hero__title">Impressum</h1>
-        </div>
-      </div>
+    <div className="legal-page">
+      <PageHero
+        short
+        title="Impressum"
+        moon={{ phase: 0.62, x: 0.82, y: 0.28, r: 0.11, mobile: { x: 0.82, y: 0.17, r: 0.11 } }}
+      />
 
-      <section className="section">
+      <section className="regolith regolith--horizon section">
         <div className="container">
           <div className="legal-content">
             <h2>Angaben gemäß § 5 TMG</h2>
@@ -23,7 +23,7 @@ export default function ImpressumPage() {
 
             <h2>Kontakt</h2>
             <p>
-              E-Mail: contact@moon-esports.gg
+              E-Mail: {CONTACT_EMAIL}
             </p>
 
             <h2>Verantwortlich für den Inhalt nach § 55 Abs. 2 RStV</h2>
@@ -51,6 +51,6 @@ export default function ImpressumPage() {
           </div>
         </div>
       </section>
-    </PageShell>
+    </div>
   );
 }

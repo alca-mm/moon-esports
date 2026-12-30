@@ -2,9 +2,9 @@ import { MemoryRouter } from 'react-router-dom';
 import { render, screen } from '@testing-library/react';
 import HomePage from './HomePage';
 
-// Smoke test: HomePage composes several sections inside PageShell (Navbar + Footer
-// both use router links), so it must render inside a Router without crashing and
-// expose stable anchor content from the hero and the team-preview section.
+// Smoke test: HomePage composes several sections that use router links, so it must
+// render inside a Router without crashing and expose stable anchor content from the
+// hero and the team-preview section.
 describe('HomePage', () => {
   it('renders the hero subtitle and the team-preview heading without crashing', () => {
     render(
@@ -17,7 +17,7 @@ describe('HomePage', () => {
     expect(screen.getByText(/Drei Teams\. Eine Vision\./)).toBeInTheDocument();
     // Team preview section heading proves the data-driven section mounted.
     expect(
-      screen.getByRole('heading', { name: 'Drei Kader. Eine Organisation.' }),
+      screen.getByRole('heading', { name: /^Drei Kader\. Eine\sOrganisation\.$/ }),
     ).toBeInTheDocument();
   });
 });

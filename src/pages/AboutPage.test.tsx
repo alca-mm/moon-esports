@@ -13,7 +13,7 @@ describe('AboutPage', () => {
       </MemoryRouter>,
     );
 
-    // Page h1 – disambiguated via level from any nav/footer text
+    // Page heading
     expect(
       screen.getByRole('heading', { name: 'Über Moon Esports', level: 1 }),
     ).toBeInTheDocument();

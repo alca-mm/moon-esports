@@ -1,0 +1,79 @@
+/* The gradient is repeated in sky/moon.ts for the night side of the moon: change both. */
+.sky {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 100vh;
+  height: 100lvh;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(var(--night-deep), var(--night) 50%, var(--indigo));
+}
+
+/* ── Stars: larger than the screen, moved by parallax and drift ── */
+.sky-stars {
+  position: absolute;
+  inset: 0 -3% 0 0;
+  opacity: 0;
+  transition: opacity 900ms ease;
+}
+.sky--stars .sky-stars { opacity: 1; }
+.sky-stars canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 120%;
+}
+
+/* ── Moon ── */
+.sky-moon {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+.sky--ready .sky-moon { opacity: 1; transition: opacity 700ms ease; }
+.sky--flat .sky-moon { display: none; }
+
+/* ── Without WebGL: a picture of the disc, cut to its phase ── */
+.sky-flat {
+  display: none;
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: color-mix(in srgb, #05040d calc(var(--corona) * 80%), var(--night));
+  box-shadow:
+    0 0 calc(var(--corona) * 0.3rem) calc(var(--corona) * 1px) var(--blush),
+    0 0 calc(var(--corona) * 1.4rem) calc(var(--corona) * 0.2rem) rgb(252 244 251 / calc(var(--corona) * 0.7)),
+    0 0 calc(var(--corona) * 9rem) calc(var(--corona) * 1rem) rgb(235 162 212 / calc(var(--corona) * 0.45));
+}
+.sky--flat .sky-flat { display: block; }
+.sky-flat::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  clip-path: var(--lit);
+  opacity: var(--light);
+  background: url('../../assets/moon/disc-640.webp') 1% 1% / 204% var(--tint);
+  background-blend-mode: multiply;
+}
+.sky--loading .sky-flat::before { display: none; }
+.sky-flat::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  opacity: calc(var(--umbra) * var(--light));
+  background: radial-gradient(circle at 25% 35%, #8a2c1c, #f09a68 95%);
+  mix-blend-mode: multiply;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sky--stars .sky-stars { animation: sky-drift 260s ease-in-out infinite alternate; }
+  .sky-stars canvas:nth-child(3) { animation: sky-twinkle 5.3s ease-in-out infinite alternate; }
+  .sky-stars canvas:nth-child(4) { animation: sky-twinkle 7.9s ease-in-out -3s infinite alternate; }
+}
+@keyframes sky-drift   { to { transform: translate3d(-2.5%, 0, 0); } }
+@keyframes sky-twinkle { to { opacity: 0.72; } }

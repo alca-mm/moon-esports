@@ -1,50 +1,32 @@
-/* ── Team Detail ────────────────────────────── */
-.team-detail-band {
-  display: flex;
-  gap: 1.5rem;
-  align-items: flex-start;
-  margin-bottom: 2.5rem;
-  flex-wrap: wrap;
+.team-page { --c-btn-bg: var(--team-accent); }
+.team-page .page-hero__title {
+  max-width: none;
+  font-size: clamp(2rem, 0.5rem + 5vw, 5.5rem);
 }
-.team-detail-accent-bar {
-  width: 4px;
-  border-radius: 2px;
-  background: var(--team-accent, var(--c-accent));
-  align-self: stretch;
-  min-height: 60px;
-}
-.team-meta-row {
-  display: flex;
-  gap: 2.5rem;
-  flex-wrap: wrap;
-  margin-top: 1.5rem;
-  margin-bottom: 2.5rem;
-}
-.team-meta-item__value {
-  font-family: var(--font-display);
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: var(--c-moon);
-  line-height: 1.1;
-}
-.team-meta-item__key {
-  font-size: 0.72rem;
-  color: var(--c-text-2);
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  font-family: var(--font-display);
-}
-.achievements-list { display: flex; flex-direction: column; gap: 0.75rem; }
-.achievement-item {
-  display: flex;
+.team-page .page-hero__sub { color: var(--team-accent); font-weight: 600; }
+.team-desc { max-width: min(36rem, 100%); margin-bottom: 1.75rem; }
+.team-back {
+  display: inline-flex;
   align-items: center;
-  gap: 0.75rem;
-  font-size: 0.9rem;
-  color: var(--c-text-2);
+  gap: 0.375rem;
+  min-height: 2.75rem;
+  margin-bottom: 1.25rem;
+  font-weight: 600;
 }
-.achievement-item::before {
-  content: '◆';
-  color: var(--c-gold);
-  font-size: 0.45rem;
-  flex-shrink: 0;
-}
+
+/* The file is 200px wide; larger would blur. */
+.team-crest { width: 8.5rem; height: auto; margin-bottom: 1.25rem; }
+
+.team-league { margin-top: 2rem; }
+
+.roster { padding-top: clamp(2rem, 5vw, 4rem); }
+.roster .section-heading { margin-bottom: clamp(1.75rem, 3.5vw, 2.75rem); }
+
+/* Teams without bench and achievements end on the night sky. */
+.team-end--night { padding-block: 3rem 5rem; }
+.team-end { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; gap: clamp(4rem, 8vw, 7rem); }
+.team-end > div { width: 100%; }
+.achievements { margin-top: 2rem; font-size: var(--fs-lead); }
+.achievements li { padding-block: 1rem; border-top: 1px solid var(--c-line); }
+
+@media (min-width: 46em) { .team-desc { max-width: min(36rem, 45vw); } }

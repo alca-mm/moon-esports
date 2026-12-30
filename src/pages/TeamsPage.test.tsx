@@ -1,11 +1,12 @@
 import { MemoryRouter } from 'react-router-dom';
 import { render, screen } from '@testing-library/react';
 import TeamsPage from './TeamsPage';
+import { teamsByPhase } from '../data/teams';
 
 // Smoke test: TeamsPage renders its hero title and maps the teams data into
-// TeamCards. Guards against the page hero or the teams grid disappearing.
+// TeamCards. Guards against the page hero or the team rows disappearing.
 describe('TeamsPage', () => {
-  it('renders the page title and at least one team card link', () => {
+  it('renders the page title and one link per team', () => {
     render(
       <MemoryRouter>
         <TeamsPage />
@@ -16,11 +17,14 @@ describe('TeamsPage', () => {
       screen.getByRole('heading', { name: 'Unsere Teams', level: 1 }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { name: 'Von Rising bis Prime' }),
+      screen.getByRole('heading', { name: 'Vom Aufbau bis Diamond' }),
     ).toBeInTheDocument();
 
-    // Each TeamCard renders a "Mehr erfahren →" link; the grid must not be empty.
-    const cardLinks = screen.getAllByRole('link', { name: /Mehr erfahren/ });
-    expect(cardLinks.length).toBeGreaterThan(0);
+    // One link per team, in the order in which the moon waxes.
+    const links = screen.getAllByRole('link', { name: /Mehr erfahren/ });
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(
+      teamsByPhase.map((team) => `/teams/${team.slug}`),
+    );
+    links.forEach((link, i) => expect(link).toHaveAccessibleName(`Mehr erfahren über ${teamsByPhase[i].name}`));
   });
 });

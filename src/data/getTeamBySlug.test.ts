@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { getTeamBySlug, teams } from './teams';
-import { validateTeamsData } from './validateTeamsData';
+import type { Team } from '../types/teams';
+import { countPlayers, getTeamBySlug, teams } from './teams';
 
 describe('getTeamBySlug', () => {
   it('returns the matching team for every existing slug', () => {
@@ -30,49 +30,16 @@ describe('getTeamBySlug', () => {
   });
 });
 
-describe('teams data integrity', () => {
-  it('has at least one team and every team exposes a truthy unique slug', () => {
-    expect(teams.length).toBeGreaterThan(0);
-    const slugs = teams.map((t) => t.slug);
-    for (const slug of slugs) {
-      expect(typeof slug).toBe('string');
-      expect(slug.length).toBeGreaterThan(0);
-    }
-    expect(new Set(slugs).size).toBe(slugs.length);
-  });
-
-  it('gives every team at least one player', () => {
-    for (const team of teams) {
-      expect(Array.isArray(team.players)).toBe(true);
-      expect(team.players.length).toBeGreaterThanOrEqual(1);
-    }
-  });
-
-  it('has every required field present and non-empty on every team', () => {
-    for (const team of teams) {
-      expect(team.id.trim().length).toBeGreaterThan(0);
-      expect(team.slug.trim().length).toBeGreaterThan(0);
-      expect(team.name.trim().length).toBeGreaterThan(0);
-      expect(team.tier.trim().length).toBeGreaterThan(0);
-      expect(team.tagline.trim().length).toBeGreaterThan(0);
-      expect(team.description.trim().length).toBeGreaterThan(0);
-      expect(team.accentColor.trim().length).toBeGreaterThan(0);
-      expect(team.founded.trim().length).toBeGreaterThan(0);
-      expect(Array.isArray(team.achievements)).toBe(true);
-    }
-  });
-
-  it('keeps each currently-existing slug resolvable via getTeamBySlug', () => {
-    // Read the live slugs from the data instead of hard-coding a list
-    // that could go stale; assert the set is non-empty and resolvable.
-    const slugs = teams.map((t) => t.slug);
-    expect(slugs.length).toBeGreaterThan(0);
-    for (const slug of slugs) {
-      expect(getTeamBySlug(slug)?.slug).toBe(slug);
-    }
-  });
-
-  it('passes the validateTeamsData guard with zero issues', () => {
-    expect(validateTeamsData(teams)).toEqual([]);
+describe('countPlayers', () => {
+  it('counts starters and substitutes but not staff without a role', () => {
+    const team: Team = {
+      ...teams[0],
+      players: [
+        { id: 'p-1', gamertag: 'Starter', role: 'Top' },
+        { id: 'p-2', gamertag: 'Sub', role: 'Support', isSubstitute: true },
+        { id: 'p-3', gamertag: 'Coach', staffRole: 'Head Coach' },
+      ],
+    };
+    expect(countPlayers(team)).toBe(2);
   });
 });
