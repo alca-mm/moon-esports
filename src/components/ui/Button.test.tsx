@@ -8,7 +8,7 @@ describe('Button', () => {
   it('renders a router Link with btn classes when given a to prop', () => {
     render(
       <MemoryRouter>
-        <Button to="/teams">Go</Button>
+        <Button to="/team">Go</Button>
       </MemoryRouter>,
     );
     const link = screen.getByRole('link', { name: 'Go' });

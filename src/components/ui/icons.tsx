@@ -1,5 +1,5 @@
 import { type ReactNode } from 'react';
-import { type PlayerSocials, type Role } from '../../types/teams';
+import { type PlayerSocials, type Role } from '../../types/team';
 
 /* Decorative only: the text next to an icon, or an aria-label, names it. */
 
@@ -39,8 +39,4 @@ const flagShapes: Record<string, ReactNode> = {
 /** Drawn, because Windows shows flag emoji as plain letters. */
 export function Flag({ country }: { country: string }) {
   return <svg className="flag" viewBox="0 0 20 15" aria-hidden="true">{flagShapes[country]}</svg>;
-}
-
-export function BackIcon() {
-  return <svg className="icon" viewBox="0 0 24 24" aria-hidden="true" {...line}><path d="M15 5l-7 7 7 7" /></svg>;
 }

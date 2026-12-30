@@ -10,10 +10,10 @@
   background: linear-gradient(var(--night-deep), var(--night) 50%, var(--indigo));
 }
 
-/* ── Stars: larger than the screen, moved by parallax and drift ── */
+/* ── Stars: larger than the screen, moved by parallax ── */
 .sky-stars {
   position: absolute;
-  inset: 0 -3% 0 0;
+  inset: 0;
   opacity: 0;
   transition: opacity 900ms ease;
 }
@@ -70,10 +70,9 @@
   mix-blend-mode: multiply;
 }
 
+/* In steps too small to see: a smooth fade would keep the browser drawing 60 frames a second forever. */
 @media (prefers-reduced-motion: no-preference) {
-  .sky--stars .sky-stars { animation: sky-drift 260s ease-in-out infinite alternate; }
-  .sky-stars canvas:nth-child(3) { animation: sky-twinkle 5.3s ease-in-out infinite alternate; }
-  .sky-stars canvas:nth-child(4) { animation: sky-twinkle 7.9s ease-in-out -3s infinite alternate; }
+  .sky-stars canvas:nth-child(3) { animation: sky-twinkle 5.3s steps(18) infinite alternate; }
+  .sky-stars canvas:nth-child(4) { animation: sky-twinkle 7.9s steps(26) -3s infinite alternate; }
 }
-@keyframes sky-drift   { to { transform: translate3d(-2.5%, 0, 0); } }
 @keyframes sky-twinkle { to { opacity: 0.72; } }

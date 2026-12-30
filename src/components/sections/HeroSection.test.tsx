@@ -17,12 +17,12 @@ describe('HeroSection', () => {
     expect(screen.getByRole('heading', { name: 'MOON ESPORTS', level: 1 })).toBeInTheDocument();
 
     // Hero tagline — matches the start of the longer subtitle paragraph
-    expect(screen.getByText(/Drei Teams\. Eine Vision\./)).toBeInTheDocument();
+    expect(screen.getByText(/Ein Team\. Eine Vision\./)).toBeInTheDocument();
 
     // Primary CTA links and their target routes
-    const teamsLink = screen.getByRole('link', { name: 'Unsere Teams' });
-    expect(teamsLink).toBeInTheDocument();
-    expect(teamsLink.getAttribute('href')).toContain('/teams');
+    const teamLink = screen.getByRole('link', { name: 'Zum Team' });
+    expect(teamLink).toBeInTheDocument();
+    expect(teamLink.getAttribute('href')).toContain('/team');
 
     const aboutLink = screen.getByRole('link', { name: 'Mehr erfahren' });
     expect(aboutLink).toBeInTheDocument();

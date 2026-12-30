@@ -2,41 +2,33 @@ import { MemoryRouter } from 'react-router-dom';
 import { render, screen } from '@testing-library/react';
 import DatenschutzPage from './DatenschutzPage';
 
-// Smoke test: DatenschutzPage must render the h1 heading,
-// the Datenschutzerklärung h2, and a properly href'd mailto link for the contact address.
-// Regressions pinned: privacy page headings and accessible contact link.
+const operator = {
+  name: 'Beispiel e. V.', street: 'Weg 1', city: '12345 Ort', email: 'info@example.com', responsible: 'Alex Beispiel',
+};
+const data = vi.hoisted(() => ({ operator: null as object | null }));
+vi.mock('../data/operator', () => data);
+
+const renderPage = () => render(<MemoryRouter><DatenschutzPage /></MemoryRouter>);
+
 describe('DatenschutzPage', () => {
-  it('renders the page heading, section heading, and mailto contact link', () => {
-    render(
-      <MemoryRouter>
-        <DatenschutzPage />
-      </MemoryRouter>,
-    );
+  it('says that the controller is missing and describes no contact form', () => {
+    data.operator = null;
+    const { container } = renderPage();
+    expect(screen.getByRole('heading', { name: 'Datenschutz', level: 1 })).toBeInTheDocument();
+    expect(container.querySelectorAll('.missing')).toHaveLength(1);
+    expect(screen.getByText(/kein Kontaktformular/)).toBeInTheDocument();
+  });
 
-    // Page heading
-    expect(
-      screen.getByRole('heading', { name: 'Datenschutz', level: 1 }),
-    ).toBeInTheDocument();
-
-    // First h2 inside the privacy policy content
-    expect(
-      screen.getByRole('heading', { name: 'Datenschutzerklärung', level: 2 }),
-    ).toBeInTheDocument();
-
-    // The contact section renders a mailto anchor with the correct href
-    const mailtoLink = screen.getByRole('link', {
-      name: 'contact@moon-esports.gg',
-    });
-    expect(mailtoLink).toHaveAttribute('href', 'mailto:contact@moon-esports.gg');
+  it('names the controller and the form once the data is there', () => {
+    data.operator = operator;
+    const { container } = renderPage();
+    expect(container.querySelector('.missing')).toBeNull();
+    expect(screen.getByRole('link', { name: 'info@example.com' })).toHaveAttribute('href', 'mailto:info@example.com');
+    expect(screen.getByText(/Es öffnet Ihr E-Mail-Programm/)).toBeInTheDocument();
   });
 
   it('points every table of contents link at a heading with the same text', () => {
-    const { container } = render(
-      <MemoryRouter>
-        <DatenschutzPage />
-      </MemoryRouter>,
-    );
-
+    const { container } = renderPage();
     const links = screen.getByRole('navigation', { name: 'Inhalt' }).querySelectorAll('a');
     expect(links).toHaveLength(container.querySelectorAll('h2').length);
     for (const link of links) {

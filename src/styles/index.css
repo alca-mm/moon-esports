@@ -12,12 +12,11 @@
 @import './components/navbar.css';
 @import './components/footer.css';
 @import './components/page-hero.css';
-@import './components/team-card.css';
 @import './components/player-card.css';
 
 /* Pages */
 @import './pages/home.css';
-@import './pages/team-detail.css';
+@import './pages/team.css';
 @import './pages/about.css';
 @import './pages/contact.css';
 @import './pages/legal.css';

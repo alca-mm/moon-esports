@@ -37,5 +37,3 @@
   line-height: 1.45;
   color: var(--c-text-2);
 }
-/* At 200% text size on a 320px screen the label is wider than the padded pill allows. */
-.about-values + .actions .btn { padding-inline: min(1.75rem, 6vw); }

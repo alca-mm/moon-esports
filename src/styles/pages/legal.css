@@ -9,6 +9,8 @@
 }
 .legal-content h2:first-child { margin-top: 0; }
 .legal-content p + p { margin-top: 1rem; }
+/* A required detail that is not there yet: visible, not hidden behind a placeholder. */
+.missing { padding: 1rem 1.25rem; background: var(--c-surface); font-weight: 600; }
 
 /* The table of contents only earns its place when it can sit beside the text. */
 .legal-toc { display: none; }

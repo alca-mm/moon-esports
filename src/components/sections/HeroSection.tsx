@@ -1,5 +1,5 @@
 import Button from '../ui/Button';
-import { moonStation } from '../sky/station';
+import { moonOnHover, moonStation } from '../sky/station';
 
 export default function HeroSection() {
   return (
@@ -17,11 +17,12 @@ export default function HeroSection() {
       </h1>
       <div className="hero__foot container">
         <p className="hero__subtitle">
-          Drei Teams. Eine Vision. Wir entwickeln die nächste Generation
+          Ein Team. Eine Vision. Wir entwickeln die nächste Generation
           professioneller LoL-Spieler in der DACH-Region.
         </p>
         <div className="actions">
-          <Button to="/teams">Unsere Teams</Button>
+          {/* Pointing at the way in lets the first sunlight out: the diamond ring. */}
+          <span {...moonOnHover({ phase: 0.006, eclipse: 0.94 })}><Button to="/team">Zum Team</Button></span>
           <Button to="/about" variant="ghost">Mehr erfahren</Button>
         </div>
       </div>

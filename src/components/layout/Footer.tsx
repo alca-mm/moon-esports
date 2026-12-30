@@ -1,11 +1,10 @@
 import { Link } from 'react-router-dom';
-import { teamsByPhase } from '../../data/teams';
-import { startsWithSymbol } from '../teams/symbol';
+import { team } from '../../data/team';
 import MoonMark from './MoonMark';
 
 const pages = [
   { to: '/',        label: 'Home'     },
-  { to: '/teams',   label: 'Teams'    },
+  { to: '/team',    label: 'Team'     },
   { to: '/about',   label: 'Über uns' },
   { to: '/contact', label: 'Kontakt'  },
 ];
@@ -19,21 +18,11 @@ export default function Footer() {
             <MoonMark />
             <p>
               Professionelle League-of-Legends-Organisation aus der DACH-Region.
-              Drei Teams, eine Mission – Exzellenz im Wettbewerb.
+              Ein Team, eine Mission – Exzellenz im Wettbewerb.
             </p>
           </div>
 
-          <ul className="footer__teams">
-            {teamsByPhase.map(({ slug, name, accentColor }) => (
-              <li
-                key={slug}
-                className={startsWithSymbol(name) ? 'has-symbol' : undefined}
-                style={{ '--team-accent': accentColor } as React.CSSProperties}
-              >
-                <Link to={`/teams/${slug}`} viewTransition>{name}</Link>
-              </li>
-            ))}
-          </ul>
+          <Link to="/team" className="footer__team" viewTransition>{team.name}</Link>
 
           <ul className="footer__pages">
             {pages.map(({ to, label }) => (
@@ -53,7 +42,11 @@ export default function Footer() {
         </div>
         <p className="footer__credits">
           Mondkarte: NASA/GSFC/Arizona State University. Champion-Artworks: © Riot Games.
-          Moon Esports wird nicht von Riot Games unterstützt oder gesponsert.
+        </p>
+        {/* Wording required by Riot, not to be translated or shortened. */}
+        <p className="footer__credits" lang="en">
+          Moon Esports was created under Riot Games&apos; &quot;Legal Jibber Jabber&quot; policy using assets
+          owned by Riot Games. Riot Games does not endorse or sponsor this project.
         </p>
       </div>
     </footer>

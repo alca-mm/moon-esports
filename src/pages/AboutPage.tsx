@@ -2,11 +2,12 @@ import PageHero from '../components/layout/PageHero';
 import SectionHeading from '../components/ui/SectionHeading';
 import Button from '../components/ui/Button';
 import { moonStation } from '../components/sky/station';
+import { team } from '../data/team';
 
 const values = [
   {
     title: 'Leistung',
-    desc: 'Wir trainieren hart, analysieren konsequent und streben auf jeder Ebene nach dem höchsten Niveau.',
+    desc: 'Wir trainieren hart, analysieren konsequent und streben nach dem höchsten Niveau.',
   },
   {
     title: 'Teamgeist',
@@ -43,10 +44,8 @@ export default function AboutPage() {
           </p>
           <div className="about-body">
             <p>
-              Mit drei Teams auf unterschiedlichen Leistungsebenen bieten wir Talenten in
-              jeder Phase ihrer Karriere einen Platz. Von MOON Mothlings, das sich gerade im
-              Aufbau befindet, über EnviXus Luna im Gold- und Platin-Bereich bis zu Nightlights
-              auf Emerald- und Diamond-Niveau.
+              Unser Team heißt {team.name} und befindet sich im Aufbau. Spieler
+              und Coach arbeiten zusammen daran, als Team zu wachsen.
             </p>
             <p>
               Wir glauben daran, dass Esport mehr ist als Ergebnisse. Professionelles
@@ -75,7 +74,7 @@ export default function AboutPage() {
             ))}
           </ul>
           <div className="actions">
-            <Button to="/contact">Kontakt aufnehmen</Button>
+            <Button to="/team">Zum Team</Button>
           </div>
         </div>
       </section>

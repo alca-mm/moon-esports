@@ -1,3 +1,5 @@
+export type AnyCanvas = HTMLCanvasElement | OffscreenCanvas;
+
 /** Deterministic random numbers, so the sky looks the same after a resize. */
 function random(seed: number) {
   return () => {
@@ -33,13 +35,12 @@ const COLOURS = ['190,208,255', '214,224,255', '240,240,255', '255,246,236', '25
  * Draws the star field once. canvases: far (with the milky way), middle, and two sets
  * of bright stars that twinkle independently.
  */
-export function drawStars(canvases: HTMLCanvasElement[], width: number, dpr: number) {
+export function drawStars(canvases: AnyCanvas[], width: number, height: number, dpr: number) {
   const noise = valueNoise(7);
   canvases.forEach((canvas, layer) => {
-    const height = canvas.clientHeight;
     canvas.width = Math.round(width * dpr);
     canvas.height = Math.round(height * dpr);
-    const ctx = canvas.getContext('2d');
+    const ctx = (canvas as OffscreenCanvas).getContext('2d');
     if (!ctx) return;
     ctx.scale(dpr, dpr);
     const rnd = random(layer * 991 + 5);
@@ -55,8 +56,9 @@ export function drawStars(canvases: HTMLCanvasElement[], width: number, dpr: num
 
     if (layer === 0) {
       const w = Math.ceil((width / unit) * 150), h = Math.ceil((height / unit) * 150);
-      const glow = new OffscreenCanvas(w, h);
-      const glowCtx = glow.getContext('2d')!;
+      const glow = 'OffscreenCanvas' in globalThis ? new OffscreenCanvas(w, h) : document.createElement('canvas');
+      [glow.width, glow.height] = [w, h];
+      const glowCtx = (glow as OffscreenCanvas).getContext('2d')!;
       const image = glowCtx.createImageData(w, h);
       const { data } = image;
       for (let i = 0; i < w * h; i++) {

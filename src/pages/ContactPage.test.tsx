@@ -4,16 +4,35 @@ import userEvent from '@testing-library/user-event';
 import ContactPage from './ContactPage';
 import { buildContactMailto } from '../data/contact';
 
+const operator = { name: 'Muster', street: 'Weg 1', city: 'Ort', email: 'info@example.com', responsible: 'Muster' };
+const data = vi.hoisted(() => ({ operator: null as object | null }));
+vi.mock('../data/operator', () => data);
+
 // jsdom cannot navigate to mailto:, but it can follow a hash link.
 vi.mock('../data/contact', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../data/contact')>()),
   buildContactMailto: vi.fn(() => '#mailto-opened'),
 }));
 
+describe('ContactPage without a confirmed address', () => {
+  it('says so and offers neither a form nor an address', () => {
+    data.operator = null;
+    const { container } = render(
+      <MemoryRouter>
+        <ContactPage />
+      </MemoryRouter>,
+    );
+    expect(screen.getByRole('heading', { name: 'Noch keine Kontaktadresse' })).toBeInTheDocument();
+    expect(container.querySelector('form, a[href^="mailto:"]')).toBeNull();
+  });
+});
+
 // Smoke test: ContactPage must render the h1 heading, all four labelled form fields,
 // the submit button, and the displayed contact e-mail address.
 // Regressions pinned: form accessibility (label/input associations) and key copy.
 describe('ContactPage', () => {
+  beforeEach(() => { data.operator = operator; });
+
   it('renders the page heading, all form fields, submit button, and contact e-mail', () => {
     render(
       <MemoryRouter>
@@ -38,9 +57,9 @@ describe('ContactPage', () => {
     ).toBeInTheDocument();
 
     // Displayed contact e-mail address
-    expect(screen.getByRole('link', { name: 'contact@moon-esports.gg' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'info@example.com' })).toHaveAttribute(
       'href',
-      'mailto:contact@moon-esports.gg',
+      'mailto:info@example.com',
     );
   });
 
@@ -58,7 +77,7 @@ describe('ContactPage', () => {
     await user.type(screen.getByLabelText('Nachricht'), ' Hallo ');
     await user.click(screen.getByRole('button', { name: 'Nachricht senden' }));
 
-    expect(buildContactMailto).toHaveBeenCalledWith({
+    expect(buildContactMailto).toHaveBeenCalledWith('info@example.com', {
       name: 'Luna',
       email: 'luna@example.com',
       subject: '',

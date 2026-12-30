@@ -1,0 +1,34 @@
+.team-page .page-hero__title {
+  max-width: none;
+  font-size: clamp(2.125rem, 0.5rem + 6vw, 6.5rem);
+}
+.team-page .page-hero__sub { color: var(--c-accent); font-weight: 600; }
+.team-page .page-hero .btn { margin-top: 2rem; }
+.team-desc { max-width: min(36rem, 100%); margin-bottom: 1.75rem; }
+@media (min-width: 46em) { .team-desc { max-width: min(36rem, 45vw); } }
+
+/* The file is 200px wide; larger would blur. */
+.team-crest { width: 8.5rem; height: auto; margin-bottom: 1.25rem; }
+
+.team-facts { display: flex; flex-wrap: wrap; gap: 1rem 2.25rem; }
+@media (min-width: 20em) and (max-width: 63.99em) {
+  .team-facts { display: grid; grid-template-columns: repeat(2, auto); justify-content: start; }
+}
+.team-facts dt { font-size: var(--fs-small); }
+.team-facts dd { font-weight: 650; }
+
+/* Tablets: text and moon share the space, so the text side lies in shadow. */
+@media (min-width: 46em) and (max-width: 80em) {
+  .team-page .page-hero { position: relative; }
+  .team-page .page-hero > * { position: relative; }
+  .team-page .page-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgb(18 14 42 / 0.82) 45%, transparent 75%);
+    mask: linear-gradient(transparent, #000 25% 80%, transparent);
+  }
+}
+
+.roster { padding-top: clamp(2rem, 5vw, 4rem); }
+.roster .section-heading { margin-bottom: clamp(1.75rem, 3.5vw, 2.75rem); }

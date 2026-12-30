@@ -4,29 +4,18 @@
 
 import { test, expect } from '@playwright/test';
 
+const noTabKey = 'The Tab key skips links in Safari by default, and Playwright cannot change that.';
+
 const SITE_URL = 'https://alca-mm.github.io/moon-esports';
 
 const routes = [
   { path: '/', h1: /MOON\s*ESPORTS/, title: 'Moon Esports – League of Legends Organisation' },
-  { path: '/teams', h1: 'Unsere Teams', title: 'Unsere Teams – Moon Esports' },
-  { path: '/teams/mothlings', h1: 'MOON Mothlings', title: 'MOON Mothlings – Moon Esports' },
-  { path: '/teams/nightlights', h1: '🕯️ Nightlights', title: '🕯️ Nightlights – Moon Esports' },
-  { path: '/teams/envixusluna', h1: '✨ EnviXus Luna', title: '✨ EnviXus Luna – Moon Esports' },
+  { path: '/team', h1: 'MOON Mothlings', title: 'MOON Mothlings – Moon Esports' },
   { path: '/about', h1: 'Über Moon Esports', title: 'Über uns – Moon Esports' },
   { path: '/contact', h1: 'Kontakt', title: 'Kontakt – Moon Esports' },
   { path: '/impressum', h1: 'Impressum', title: 'Impressum – Moon Esports' },
   { path: '/datenschutz', h1: 'Datenschutz', title: 'Datenschutz – Moon Esports' },
 ];
-
-// Splash images come from Riot's CDN; the tests must not depend on it.
-test.beforeEach(async ({ page }) => {
-  await page.route('https://ddragon.leagueoflegends.com/**', (route) =>
-    route.fulfill({
-      contentType: 'image/svg+xml',
-      body: '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>',
-    }),
-  );
-});
 
 for (const { path, h1, title } of routes) {
   test(`${path} answers a direct request with its own page`, async ({ page }) => {
@@ -43,6 +32,49 @@ for (const { path, h1, title } of routes) {
   });
 }
 
+for (const path of ['/teams', '/teams/mothlings']) {
+  test(`the old address ${path} leads to the team page`, async ({ page }) => {
+    const response = await page.goto(`/moon-esports${path}`);
+    expect(response?.status()).toBe(200);
+    // Search engines are pointed at the new address.
+    expect(await response?.text()).toContain(`<link rel="canonical" href="${SITE_URL}/team"`);
+    await expect(page).toHaveURL('/moon-esports/team');
+    await expect(page.getByRole('heading', { name: 'MOON Mothlings', level: 1 })).toBeVisible();
+  });
+}
+
+for (const slug of ['nightlights', 'envixusluna']) {
+  test(`the former team ${slug} is gone`, async ({ page }) => {
+    await page.goto(`/moon-esports/teams/${slug}`);
+    await expect(page.getByRole('heading', { name: 'Seite nicht gefunden' })).toBeVisible();
+  });
+}
+
+test('no page asks another server for anything', async ({ page, baseURL }) => {
+  const foreign: string[] = [];
+  page.on('request', (request) => {
+    const url = request.url();
+    if (url.startsWith('http') && !url.startsWith(baseURL!)) foreign.push(url);
+  });
+  for (const path of ['/', '/team']) {
+    await page.goto(`/moon-esports${path}`);
+    // Pictures load lazily: bring every one of them into view.
+    for (const picture of await page.locator('main img').all()) {
+      await picture.evaluate((img) => img.scrollIntoView());
+      await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+    }
+  }
+  expect(foreign).toEqual([]);
+});
+
+test('without a confirmed address there is no way to send a message anywhere', async ({ page }) => {
+  for (const { path } of routes) {
+    await page.goto(`/moon-esports${path}`);
+    await expect(page.locator('h1')).toBeVisible();
+    await expect(page.locator('form, a[href^="mailto:"]')).toHaveCount(0);
+  }
+});
+
 test('the split wordmark is announced as one name', async ({ page }) => {
   await page.goto('/moon-esports/');
   await expect(page.getByRole('heading', { name: 'MOON ESPORTS', exact: true, level: 1 })).toBeVisible();
@@ -55,13 +87,13 @@ test('unknown route shows the safe 404 fallback', async ({ page }) => {
 });
 
 test('the 404.html redirect format restores the real URL', async ({ page }) => {
-  await page.goto('/moon-esports/?/teams/mothlings');
-  await expect(page).toHaveURL('/moon-esports/teams/mothlings');
+  await page.goto('/moon-esports/?/team');
+  await expect(page).toHaveURL('/moon-esports/team');
   await expect(page.getByRole('heading', { name: 'MOON Mothlings', level: 1 })).toBeVisible();
 
-  // As written by 404.html for /teams/mothlings/?utm_source=x&b=1
-  await page.goto('/moon-esports/?/teams/mothlings/&utm_source=x~and~b=1');
-  await expect(page).toHaveURL('/moon-esports/teams/mothlings/?utm_source=x&b=1');
+  // As written by 404.html for /team/?utm_source=x&b=1
+  await page.goto('/moon-esports/?/team/&utm_source=x~and~b=1');
+  await expect(page).toHaveURL('/moon-esports/team/?utm_source=x&b=1');
   await expect(page.getByRole('heading', { name: 'MOON Mothlings', level: 1 })).toBeVisible();
 });
 
@@ -80,7 +112,7 @@ for (const { path } of routes) {
 
       // Clipped sections hide overflow from the check above.
       const cutOff = await page.evaluate(() =>
-        [...document.querySelectorAll('main :is(h1, h2, h3, p, dd, .btn, .chapter__roster li)')]
+        [...document.querySelectorAll('main :is(h1, h2, h3, p, dd, .btn, .starter__name)')]
           .filter((el) => {
             const { left, right } = el.getBoundingClientRect();
             return left < 0 || right > document.documentElement.clientWidth + 1;
@@ -92,11 +124,11 @@ for (const { path } of routes) {
   });
 }
 
-test('the five starters stand 1, 3 or 5 in the first row depending on the width', async ({ page }) => {
-  await page.goto('/moon-esports/teams/mothlings');
+test('the six players stand 1, 2 or 3 in a row depending on the width', async ({ page }) => {
+  await page.goto('/moon-esports/team');
   const cards = page.locator('.players-grid .player-card');
-  await expect(cards).toHaveCount(5);
-  for (const [width, columns] of [[375, 1], [820, 3], [1280, 5]]) {
+  await expect(cards).toHaveCount(6);
+  for (const [width, columns] of [[375, 1], [820, 2], [1280, 3], [1920, 3]]) {
     await page.setViewportSize({ width, height: 800 });
     await expect
       .poll(() =>
@@ -109,6 +141,26 @@ test('the five starters stand 1, 3 or 5 in the first row depending on the width'
   }
 });
 
+test('every player name fits on its card', async ({ page }) => {
+  await page.goto('/moon-esports/team');
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [1024, 1280, 1920]) {
+    await page.setViewportSize({ width, height: 800 });
+    // The cards clip what sticks out, so the width of the text itself counts.
+    const cutOff = await page.locator('.players-grid :is(.player-card__name, .player-card__gamertag)').evaluateAll((names) =>
+      names
+        .filter((name) => {
+          const text = document.createRange();
+          text.selectNodeContents(name);
+          const right = name.closest('.player-card')!.getBoundingClientRect().right;
+          return text.getBoundingClientRect().right > right || text.getClientRects().length > 1;
+        })
+        .map((name) => name.textContent),
+    );
+    expect(cutOff, `cut off at ${width}px`).toEqual([]);
+  }
+});
+
 test('back returns to the old scroll position', async ({ page }) => {
   await page.goto('/moon-esports/');
   await page.getByRole('contentinfo').getByRole('link', { name: 'Impressum' }).click();
@@ -117,13 +169,11 @@ test('back returns to the old scroll position', async ({ page }) => {
   await expect(page.getByRole('contentinfo').getByRole('link', { name: 'Impressum' })).toBeInViewport();
 });
 
-test('the whole team chapter on the home page leads to the team', async ({ page }) => {
+test('the home page presents all five starters and leads to the team', async ({ page }) => {
   await page.goto('/moon-esports/');
-  const picture = page.locator('.chapter__art').first();
-  await picture.scrollIntoViewIfNeeded();
-  const box = (await picture.boundingBox())!;
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-  await expect(page).toHaveURL('/moon-esports/teams/mothlings');
+  await expect(page.locator('.starter__name')).toHaveText(['Pazu', 'Oner', 'Lux', 'Znoosle', 'Ippondatara']);
+  await page.locator('.lineup').getByRole('link', { name: 'Zum Team' }).click();
+  await expect(page).toHaveURL('/moon-esports/team');
 });
 
 test('page changes keep the sky mounted and work through a view transition', async ({ page }) => {
@@ -136,9 +186,9 @@ test('page changes keep the sky mounted and work through a view transition', asy
   });
   await page.goto('/moon-esports/');
   await page.locator('.sky').evaluate((el) => el.setAttribute('data-same', ''));
-  await page.getByRole('navigation', { name: 'Hauptnavigation' }).getByRole('link', { name: 'Teams' }).click();
-  await expect(page).toHaveURL('/moon-esports/teams');
-  await expect(page.getByRole('heading', { name: 'Unsere Teams', level: 1 })).toBeVisible();
+  await page.getByRole('navigation', { name: 'Hauptnavigation' }).getByRole('link', { name: 'Team' }).click();
+  await expect(page).toHaveURL('/moon-esports/team');
+  await expect(page.getByRole('heading', { name: 'MOON Mothlings', level: 1 })).toBeVisible();
   await expect(page.locator('.sky[data-same]')).toBeAttached();
   await expect(page.locator('html[data-transition]')).toBeAttached();
 });
@@ -146,6 +196,8 @@ test('page changes keep the sky mounted and work through a view transition', asy
 test('without WebGL the page still works and shows the static moon', async ({ page }) => {
   await page.addInitScript(() => {
     HTMLCanvasElement.prototype.getContext = () => null;
+    // Otherwise a worker would draw the moon.
+    Reflect.deleteProperty(HTMLCanvasElement.prototype, 'transferControlToOffscreen');
   });
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
@@ -158,7 +210,7 @@ test('without WebGL the page still works and shows the static moon', async ({ pa
 test('every footer link leads to an existing page', async ({ page }) => {
   await page.goto('/moon-esports/contact');
   const links = page.getByRole('contentinfo').getByRole('link');
-  await expect(links).toHaveCount(9);
+  await expect(links).toHaveCount(7);
 
   for (const link of await links.all()) {
     const href = await link.getAttribute('href');
@@ -171,8 +223,9 @@ test('every footer link leads to an existing page', async ({ page }) => {
   }
 });
 
-test('keyboard focus on a player link reveals the info panel', async ({ page }) => {
-  await page.goto('/moon-esports/teams/mothlings');
+test('keyboard focus on a player link reveals the info panel', async ({ page, browserName }) => {
+  test.skip(browserName === 'webkit', noTabKey);
+  await page.goto('/moon-esports/team');
   const card = page.getByRole('group', { name: 'Pazu' });
   const link = card.getByRole('link', { name: 'OP.GG von Pazu (neuer Tab)' });
 
@@ -194,8 +247,9 @@ test('keyboard focus on a player link reveals the info panel', async ({ page }) 
   await expect(link).toBeInViewport({ ratio: 1 });
 });
 
-for (const [path, width] of [['/teams/mothlings', 1280], ['/contact', 1280], ['/contact', 375], ['/teams', 375]] as const) {
-  test(`${path} at ${width}px keeps focus clear of the navbar when tabbing backwards`, async ({ page }) => {
+for (const [path, width] of [['/team', 1280], ['/team', 375], ['/contact', 375], ['/about', 375]] as const) {
+  test(`${path} at ${width}px keeps focus clear of the navbar when tabbing backwards`, async ({ page, browserName }) => {
+    test.skip(browserName === 'webkit', noTabKey);
     await page.setViewportSize({ width, height: 700 });
     // Without the slide-in the final position is measured right away.
     await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -218,7 +272,8 @@ for (const [path, width] of [['/teams/mothlings', 1280], ['/contact', 1280], ['/
   });
 }
 
-test('skip link is the first tab stop and jumps to the content', async ({ page }) => {
+test('skip link is the first tab stop and jumps to the content', async ({ page, browserName }) => {
+  test.skip(browserName === 'webkit', noTabKey);
   await page.goto('/moon-esports/');
   const skipLink = page.getByRole('link', { name: 'Zum Inhalt springen' });
   await expect(skipLink).toBeAttached();
@@ -231,7 +286,7 @@ test('skip link is the first tab stop and jumps to the content', async ({ page }
   await expect(page.locator('main')).toBeFocused();
 });
 
-for (const path of ['/', '/teams/mothlings']) {
+for (const path of ['/', '/team']) {
   test(`${path} logs no console errors`, async ({ page }) => {
     const errors: string[] = [];
     page.on('console', (msg) => {

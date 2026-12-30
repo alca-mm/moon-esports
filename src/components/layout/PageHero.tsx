@@ -6,16 +6,16 @@ interface PageHeroProps {
   sub?: string;
   moon: MoonStation;
   short?: boolean;
-  /** Shown above the title, e.g. the way back to the parent page. */
-  nav?: ReactNode;
+  /** Shown above the title, e.g. a crest. */
+  above?: ReactNode;
   children?: ReactNode;
 }
 
-export default function PageHero({ title, sub, moon, short, nav, children }: PageHeroProps) {
+export default function PageHero({ title, sub, moon, short, above, children }: PageHeroProps) {
   return (
     <header className={`page-hero${short ? ' page-hero--short' : ''}`} {...moonStation(moon)}>
       <div className="container">
-        {nav}
+        {above}
         <h1 className="page-hero__title">{title}</h1>
         {sub && <p className="page-hero__sub">{sub}</p>}
         {children && <div className="page-hero__extra">{children}</div>}

@@ -1,6 +1,6 @@
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import { render, screen } from '@testing-library/react';
-import TeamsPage from './TeamsPage';
+import TeamPage from './TeamPage';
 import NotFoundPage from './NotFoundPage';
 
 // AppRouter uses createBrowserRouter with basename "/moon-esports", which is awkward to
@@ -11,7 +11,7 @@ function renderAt(path: string) {
   return render(
     <MemoryRouter initialEntries={[path]}>
       <Routes>
-        <Route path="/teams" element={<TeamsPage />} />
+        <Route path="/team" element={<TeamPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </MemoryRouter>,
@@ -27,15 +27,15 @@ describe('App routing (Routes composition)', () => {
     ).toBeInTheDocument();
     // The catch-all must not accidentally render a real page.
     expect(
-      screen.queryByRole('heading', { name: 'Unsere Teams' }),
+      screen.queryByRole('heading', { name: 'MOON Mothlings' }),
     ).not.toBeInTheDocument();
   });
 
   it('renders the matched page (not the catch-all) for a known path', () => {
-    renderAt('/teams');
+    renderAt('/team');
 
     expect(
-      screen.getByRole('heading', { name: 'Unsere Teams', level: 1 }),
+      screen.getByRole('heading', { name: 'MOON Mothlings', level: 1 }),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole('heading', { name: 'Seite nicht gefunden' }),

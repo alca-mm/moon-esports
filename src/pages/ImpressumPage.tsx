@@ -1,5 +1,5 @@
 import PageHero from '../components/layout/PageHero';
-import { CONTACT_EMAIL } from '../data/contact';
+import { operator } from '../data/operator';
 
 export default function ImpressumPage() {
   return (
@@ -13,25 +13,35 @@ export default function ImpressumPage() {
       <section className="regolith regolith--horizon section">
         <div className="container">
           <div className="legal-content">
-            <h2>Angaben gemäß § 5 TMG</h2>
-            <p>
-              Moon Esports GbR<br />
-              Musterstraße 1<br />
-              12345 Musterstadt<br />
-              Deutschland
-            </p>
+            <h2>Angaben gemäß § 5 DDG</h2>
+            {operator ? (
+              <p>
+                {operator.name}<br />
+                {operator.street}<br />
+                {operator.city}
+                {operator.representative && <><br />Vertreten durch: {operator.representative}</>}
+              </p>
+            ) : (
+              <p className="missing">Name und Anschrift des Betreibers sind noch nicht hinterlegt.</p>
+            )}
 
             <h2>Kontakt</h2>
-            <p>
-              E-Mail: {CONTACT_EMAIL}
-            </p>
+            {operator ? (
+              <p>E-Mail: <a href={`mailto:${operator.email}`}>{operator.email}</a></p>
+            ) : (
+              <p className="missing">Eine bestätigte E-Mail-Adresse gibt es noch nicht.</p>
+            )}
 
-            <h2>Verantwortlich für den Inhalt nach § 55 Abs. 2 RStV</h2>
-            <p>
-              Moon Esports GbR<br />
-              Musterstraße 1<br />
-              12345 Musterstadt
-            </p>
+            <h2>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
+            {operator ? (
+              <p>
+                {operator.responsible}<br />
+                {operator.street}<br />
+                {operator.city}
+              </p>
+            ) : (
+              <p className="missing">Die verantwortliche Person ist noch nicht hinterlegt.</p>
+            )}
 
             <h2>Haftungsausschluss</h2>
             <p>

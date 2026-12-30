@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { portraitArt } from '../../data/teams';
-import { type Player } from '../../types/teams';
+import { type Player } from '../../types/team';
+import { artOf } from './art';
 
 interface SplashProps {
   player: Player;
@@ -12,17 +12,18 @@ interface SplashProps {
 export default function Splash({ player, wide }: SplashProps) {
   const [failed, setFailed] = useState(false);
   const [x, y] = (player.splashPosition ?? '50% 25%').split(' ').map(parseFloat);
+  const art = artOf(player);
 
   return (
     <div className={`splash${wide ? ' splash--wide' : ''}`}>
-      {player.splashImage && !failed ? (
+      {art && !failed ? (
         <picture>
-          {wide && <source media="(min-width: 46em)" srcSet={player.splashImage} />}
+          {wide && <source media="(min-width: 46em)" srcSet={art.splash} />}
           <img
             className="splash__img"
-            src={portraitArt(player)}
+            loading="lazy" // before src, otherwise Safari starts loading at once
+            src={art.portrait}
             alt=""
-            loading="lazy"
             decoding="async"
             style={{ '--x': x, '--y': y, '--zoom': parseFloat(player.splashSize ?? '100%') / 100 } as React.CSSProperties}
             onError={() => setFailed(true)}

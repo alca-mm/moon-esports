@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { type Player } from '../../types/teams';
+import { type Player } from '../../types/team';
 import PlayerCard from './PlayerCard';
 
 // PlayerCard receives heterogeneous data: most fields on Player are optional.
@@ -15,7 +15,7 @@ describe('PlayerCard', () => {
 
     // Gamertag is shown (name bar + hover panel -> appears more than once).
     expect(screen.getAllByText('Moonshadow').length).toBeGreaterThan(0);
-    // No splashImage -> initials fallback ("MO") instead of an <img>.
+    // No champion art -> initials fallback ("MO") instead of an <img>.
     expect(screen.getByText('MO')).toBeInTheDocument();
     expect(container.querySelector('img')).toBeNull();
     // Nothing known -> no empty detail list either.
@@ -78,21 +78,21 @@ describe('PlayerCard', () => {
       role: 'Mid',
       nationality: 'AT',
       age: 21,
-      champion: 'Ahri',
-      skinName: 'Immortalized Legend Ahri',
-      splashImage: '/splash/Ahri_86.jpg',
+      champion: 'Lux',
+      skinName: 'Elementalist Lux',
+      skinId: 7,
     };
 
     const { container } = render(<PlayerCard player={player} />);
 
-    for (const text of ['Ahri', 'Immortalized Legend Ahri', 'Österreich', '21 Jahre']) {
+    for (const text of ['Lux', 'Elementalist Lux', 'Österreich', '21 Jahre']) {
       expect(screen.getByText(text)).toBeInTheDocument();
     }
-    expect(container.querySelector('.role-badge--Mid')).not.toBeNull();
+    expect(container.querySelector('.role-badge')).toHaveTextContent('Mid');
     // Small portrait by default, the large splash art only for wide screens.
-    expect(container.querySelector('img')).toHaveAttribute('src', '/loading/Ahri_86.jpg');
+    expect(container.querySelector('img')).toHaveAttribute('src', expect.stringContaining('Lux_7-portrait'));
     expect(container.querySelector('img')).toHaveAttribute('alt', '');
-    expect(container.querySelector('source')).toHaveAttribute('srcset', '/splash/Ahri_86.jpg');
+    expect(container.querySelector('source')).toHaveAttribute('srcset', expect.stringContaining('Lux_7.webp'));
   });
 
   it('shows a country code without a known name as it is', () => {
@@ -101,7 +101,7 @@ describe('PlayerCard', () => {
   });
 
   it('falls back to the initials when the splash image fails to load', () => {
-    const player: Player = { id: 'img-1', gamertag: 'Eclipse', splashImage: '/broken.jpg' };
+    const player: Player = { id: 'img-1', gamertag: 'Eclipse', champion: 'Lux', skinId: 7 };
 
     const { container } = render(<PlayerCard player={player} />);
     fireEvent.error(container.querySelector('img')!);
@@ -110,7 +110,7 @@ describe('PlayerCard', () => {
     expect(screen.getByText('EC')).toBeInTheDocument();
   });
 
-  it('shows the status of a substitute without a role badge', () => {
+  it('shows role and status of a substitute', () => {
     const player: Player = {
       id: 'sub-2',
       gamertag: 'Reserve',
@@ -120,8 +120,7 @@ describe('PlayerCard', () => {
 
     const { container } = render(<PlayerCard player={player} />);
 
-    // Substitutes show their status ("Substitute"), not the role badge.
     expect(screen.getByText('Substitute')).toBeInTheDocument();
-    expect(container.querySelector('.role-badge')).toBeNull();
+    expect(container.querySelector('.role-badge')).toHaveTextContent('Support (Substitute)');
   });
 });

@@ -1,13 +1,13 @@
-import { createBrowserRouter, createRoutesFromElements, Route, RouterProvider, ScrollRestoration } from 'react-router-dom';
+import { createBrowserRouter, createRoutesFromElements, Navigate, Route, RouterProvider, ScrollRestoration } from 'react-router-dom';
 import PageShell from '../components/layout/PageShell';
 import HomePage from '../pages/HomePage';
-import TeamsPage from '../pages/TeamsPage';
-import TeamDetailPage from '../pages/TeamDetailPage';
+import TeamPage from '../pages/TeamPage';
 import AboutPage from '../pages/AboutPage';
 import ContactPage from '../pages/ContactPage';
 import ImpressumPage from '../pages/ImpressumPage';
 import DatenschutzPage from '../pages/DatenschutzPage';
 import NotFoundPage from '../pages/NotFoundPage';
+import { movedPages } from './pageMeta';
 
 // The view transition swaps the page after the browser has restored the scroll position, so the
 // router does it. The hash in the key keeps "back" between anchors of one page working.
@@ -23,12 +23,14 @@ const router = createBrowserRouter(
   createRoutesFromElements(
     <Route element={shell}>
       <Route path="/"               element={<HomePage />} />
-      <Route path="/teams"          element={<TeamsPage />} />
-      <Route path="/teams/:slug"    element={<TeamDetailPage />} />
+      <Route path="/team"           element={<TeamPage />} />
       <Route path="/about"          element={<AboutPage />} />
       <Route path="/contact"        element={<ContactPage />} />
       <Route path="/impressum"      element={<ImpressumPage />} />
       <Route path="/datenschutz"    element={<DatenschutzPage />} />
+      {Object.entries(movedPages).map(([from, to]) => (
+        <Route key={from} path={from} element={<Navigate to={to} replace />} />
+      ))}
       <Route path="*"               element={<NotFoundPage />} />
     </Route>,
   ),

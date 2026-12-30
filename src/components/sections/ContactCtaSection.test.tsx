@@ -1,29 +1,28 @@
 import { MemoryRouter } from 'react-router-dom';
 import { render, screen } from '@testing-library/react';
 import ContactCtaSection from './ContactCtaSection';
+import { team } from '../../data/team';
 
-// Smoke test: ContactCtaSection renders the call-to-action heading and both action
-// links. MemoryRouter is required because Button renders Link for the to prop.
-// Regressions pinned: CTA heading text and both link labels.
+const data = vi.hoisted(() => ({ operator: null as object | null }));
+vi.mock('../../data/operator', () => data);
+
+const renderSection = () => render(<MemoryRouter><ContactCtaSection /></MemoryRouter>);
+
+// The closing call to action. Regression pinned: nobody is invited to write
+// as long as there is no confirmed address.
 describe('ContactCtaSection', () => {
-  it('renders the CTA heading and both action links', () => {
-    render(
-      <MemoryRouter>
-        <ContactCtaSection />
-      </MemoryRouter>,
-    );
+  it('leads to the league and the team while there is no contact address', () => {
+    data.operator = null;
+    renderSection();
+    expect(screen.getByRole('link', { name: 'Prime League (neuer Tab)' })).toHaveAttribute('href', team.primeLeagueUrl);
+    expect(screen.getByRole('link', { name: 'Zum Team' })).toHaveAttribute('href', '/team');
+    expect(screen.queryByRole('link', { name: 'Kontakt aufnehmen' })).not.toBeInTheDocument();
+  });
 
-    // Main CTA heading
-    expect(
-      screen.getByRole('heading', { name: 'Bereit, Teil von Moon zu werden?' }),
-    ).toBeInTheDocument();
-
-    // Both action links must be present
-    expect(
-      screen.getByRole('link', { name: 'Kontakt aufnehmen' }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole('link', { name: 'Teams ansehen' }),
-    ).toBeInTheDocument();
+  it('invites to write once the operator is known', () => {
+    data.operator = {};
+    renderSection();
+    expect(screen.getByRole('heading', { name: 'Bereit, Teil von Moon zu werden?' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Kontakt aufnehmen' })).toHaveAttribute('href', '/contact');
   });
 });

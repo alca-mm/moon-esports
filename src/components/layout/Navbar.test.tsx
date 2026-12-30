@@ -20,14 +20,14 @@ describe('Navbar', () => {
 
     // All four primary nav links must be present
     expect(screen.getByRole('link', { name: 'Home' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Teams' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Team' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Über uns' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Kontakt' })).toBeInTheDocument();
 
-    // Teams nav link points to the /teams route
-    expect(screen.getByRole('link', { name: 'Teams' })).toHaveAttribute(
+    // Team nav link points to the /team route
+    expect(screen.getByRole('link', { name: 'Team' })).toHaveAttribute(
       'href',
-      '/teams',
+      '/team',
     );
 
     // Logo link (text content "MOONESPORTS" from two adjacent spans) points to root

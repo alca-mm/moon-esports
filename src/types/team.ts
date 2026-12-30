@@ -14,31 +14,27 @@ export interface Player {
   realName?: string;
   summonerName?: string;
   role?: Role;
+  isSubstitute?: boolean;
+  /** Only for people without an in-game role, e.g. the coach. */
+  staffRole?: string;
   nationality?: string;
   age?: number;
+  /** Riot's champion key and skin number: together the name of the picture in assets/champions. */
   champion?: string;
   skinId?: number;
   skinName?: string;
-  splashImage?: string;
+  /** Where the face is in the splash art, two percentages. */
   splashPosition?: string;
   splashSize?: string;
   socials?: PlayerSocials;
-  isSubstitute?: boolean;
-  staffRole?: string;
 }
 
 export interface Team {
-  id: string;
-  slug: string;
   name: string;
   tier: string;
   tagline: string;
   description: string;
-  accentColor: string;
-  /** Moon phase that stands for the tier: 0 = new moon, 0.5 = full moon. */
-  phase: number;
   founded: string;
   players: Player[];
-  achievements: string[];
-  primeLeague?: { url: string; label: string };
+  primeLeagueUrl: string;
 }

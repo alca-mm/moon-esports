@@ -18,14 +18,9 @@ export default function Sky() {
 
   return (
     <div className="sky" aria-hidden="true" ref={root}>
-      <div className="sky-stars">
-        <canvas />
-        <canvas />
-        <canvas />
-        <canvas />
-      </div>
+      {/* The engine adds the canvases. */}
+      <div className="sky-stars" />
       <div className="sky-flat" />
-      <canvas className="sky-moon" />
     </div>
   );
 }

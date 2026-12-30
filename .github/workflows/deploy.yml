@@ -1,25 +1,24 @@
-name: Deploy to GitHub Pages
+name: CI and deployment
 
+# develop and pull requests: checks only. main: checks, then deployment to GitHub Pages.
 on:
   push:
-    branches:
-      - main
+    branches: [main, develop]
+  pull_request:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # A deployment that has started is never interrupted by a later push.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
-  build:
+  check:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Markdown policy guard (only root README.md allowed)
         run: |
@@ -31,48 +30,66 @@ jobs:
           fi
           echo "Markdown policy OK: only root README.md is present in the checkout."
 
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '24'
           cache: 'npm'
 
-      - name: Install dependencies
-        run: npm ci
+      - run: npm ci
 
       - name: Lint
         run: npm run lint
 
-      - name: Test
-        run: npm test
-
-      - name: Coverage
+      - name: Unit tests with coverage
         run: npm run test:coverage
 
-      - name: Type check
-        run: npm run typecheck
-
-      - name: Build
+      - name: Type check and build
         run: npm run build
 
-      - name: Install Playwright browser (Chromium)
-        run: npx playwright install --with-deps chromium
-
-      - name: E2E smoke tests
-        run: npm run test:e2e
-
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v5
         with:
           path: ./dist
 
-  deploy:
-    needs: build
+  e2e:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { project: chromium, browser: chromium }
+          - { project: firefox, browser: firefox }
+          - { project: webkit, browser: webkit }
+          - { project: mobile-chromium, browser: chromium }
+          - { project: mobile-webkit, browser: webkit }
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - run: npm ci
+
+      - name: Install browser
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+
+      - name: E2E tests
+        run: npm run test:e2e -- --project=${{ matrix.project }}
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [check, e2e]
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

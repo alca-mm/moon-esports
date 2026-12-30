@@ -35,7 +35,7 @@
   place-items: center;
   height: 100%;
   background: var(--indigo);
-  color: var(--team-accent, var(--c-accent));
+  color: var(--c-accent);
   font: 800 min(40cqw, 7rem) / 1 var(--font-display);
 }
 
@@ -44,9 +44,8 @@
 
 /* ── Player card ────────────────────────────────
    Base form, for very narrow screens or very large text: art on top, panel
-   always open. The panel is the edge of a moon in the team's light. */
+   always open. The panel is the edge of a rose moon. */
 .player-card {
-  --panel-w: 100%;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -74,6 +73,8 @@
   font-weight: 600;
 }
 .role-badge .icon { width: 1.75rem; height: 1.75rem; }
+/* Says it on the closed card only: an open panel shows the status itself. */
+.role-badge__note { display: none; }
 
 .player-card__panel {
   --moon-r: 45rem;
@@ -82,7 +83,7 @@
   min-width: 0;
   margin-top: -2.5rem;
   padding: 2.75rem 1.25rem 1.5rem;
-  background: color-mix(in oklab, var(--team-accent, var(--rose)) 55%, #f3eff6);
+  background: color-mix(in oklab, var(--rose) 55%, #f3eff6);
   color: var(--ink);
   clip-path: circle(var(--moon-r) at 50% var(--moon-r));
 }
@@ -93,12 +94,12 @@
   line-height: 1.05;
   overflow-wrap: anywhere;
 }
-.player-card__status { margin-top: 0.375rem; color: var(--c-accent); font-weight: 650; }
+.player-card__status { margin-top: 0.375rem; font-weight: 650; }
 .player-card__summoner { margin-top: 0.25rem; font-size: var(--fs-small); overflow-wrap: anywhere; }
 .player-card__details { margin-top: 1rem; font-size: var(--fs-small); line-height: 1.4; }
 .player-card__details > div {
   display: grid;
-  grid-template-columns: 4.75rem minmax(0, 1fr);
+  grid-template-columns: 5em minmax(0, 1fr);
   gap: 0.5rem;
   padding-block: 0.2rem;
 }
@@ -146,92 +147,64 @@
 
 /* em: with larger text the simpler layouts take over earlier */
 @media (min-width: 46em) {
-  .players-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .players-grid .player-card { grid-column: span 2; }
-  .players-grid .splash { height: 21rem; }
-  /* A full line-up: top, jungle and mid above, the bot lane duo below */
-  .players-grid .player-card:nth-child(4):nth-last-child(2),
-  .players-grid .player-card:nth-child(5):last-child { grid-column: span 3; }
+  .players-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .players-grid .splash { height: 24rem; }
+}
+/* Three large cards per row, so the five starters and the substitute fill two rows. */
+@media (min-width: 64em) {
+  .players-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .players-grid .player-card__gamertag { font-stretch: 100%; white-space: nowrap; }
 }
 
-/* Slats: the one you point at opens, the others make room. */
+/* With a mouse the art fills the card, and the panel rises over it. */
 @media (min-width: 64em) and (hover: hover) and (pointer: fine) {
-  .players-grid {
-    --open: 2.5;
-    --h: clamp(32rem, 76svh, 54rem);
-    display: flex;
-    height: var(--h);
-    container-type: inline-size;
-  }
-  .players-grid .player-card {
-    /* Width of the open slat, so the text inside never reflows while it opens */
-    --panel-w: calc((100cqw - (var(--n) - 1) * 0.375rem) * var(--open) / (var(--open) + var(--n) - 1));
-    flex: 1 1 0;
-    transition: flex-grow var(--t-move) var(--ease-out);
-  }
-  .players-grid .splash {
-    position: absolute;
-    inset: 0;
-    height: auto;
-    container-type: normal;
-    transition: opacity var(--t-move) var(--ease-out);
-  }
-  /* Same framing as above, but without container units: those would restyle
-     every slat in every frame while the widths move. */
-  .players-grid .splash__img {
-    --w: calc(max(var(--h) * 1215 / 717, var(--panel-w)) * var(--zoom));
-    --pic-h: calc(var(--w) * 717 / 1215);
-    top: clamp(var(--h) - var(--pic-h), var(--h) * 0.32 - var(--pic-h) * var(--y) / 100, 0px);
-    left: clamp(100% - var(--w), 50% - var(--w) * var(--x) / 100, 0px);
-    width: var(--w);
-    translate: none;
-  }
+  .players-grid .player-card { height: clamp(34rem, 80svh, 56rem); container-type: inline-size; }
+  .players-grid .splash { position: absolute; inset: 0; height: auto; }
   .players-grid .splash::after {
     background:
       linear-gradient(rgb(13 10 34 / 0.82), rgb(13 10 34 / 0.55) 4rem, transparent 8.5rem),
       linear-gradient(transparent 62%, rgb(13 10 34 / 0.88));
   }
-  .players-grid .role-badge { top: 1.25rem; }
+  .players-grid .splash picture {
+    position: absolute;
+    inset: 0;
+    transition: transform var(--t-move) var(--ease-out);
+  }
+  .players-grid .role-badge { top: 1.5rem; left: 1.75rem; font-size: 1.125rem; }
+  .role-badge__note { display: inline; }
 
   .player-card__name {
     display: block;
     position: absolute;
-    inset: auto 1.25rem 1.25rem;
-    overflow: hidden;
+    inset: auto 1.75rem 1.5rem;
     color: var(--blush);
-    font: 800 clamp(1.375rem, 2.5cqw, 3rem) / 1.2 var(--font-display);
-    font-stretch: 85%;
+    font: 850 min(11.8cqw, 5rem) / 1.15 var(--font-display);
+    font-stretch: 100%;
     white-space: nowrap;
-    text-overflow: ellipsis;
-    transition: font-stretch var(--t-move) var(--ease-out), font-weight var(--t-move) var(--ease-out);
+    transition: transform var(--t-move) var(--ease-out);
   }
   .bench .player-card__name { display: none; }
 
   .players-grid .player-card__panel {
-    --moon-r: calc(var(--panel-w) * 1.7);
+    --moon-r: 170cqw;
     position: absolute;
-    bottom: 0; left: 0;
-    width: var(--panel-w);
+    inset: auto 0 0;
     margin: 0;
-    padding: 3.5rem 2rem 1.75rem;
+    padding: 4rem 1.75rem 1.75rem;
     clip-path: circle(var(--moon-r) at -20% calc(100% + var(--moon-r)));
     transition: clip-path 420ms var(--ease-out);
   }
+  .players-grid .player-card__gamertag { font-size: min(11.8cqw, 5rem); }
 
-  .players-grid .player-card__gamertag { font-size: clamp(1.75rem, 3.3cqw, 4rem); font-stretch: 130%; }
-
-  /* Keyboard focus wins over a resting mouse, so only one slat is open at a time. */
+  /* Keyboard focus wins over a resting mouse, so only one card is open at a time. */
   .players-grid:not(:has(:focus-visible)) .player-card:hover,
   .players-grid .player-card:is(:focus-visible, :has(:focus-visible)) {
-    flex-grow: var(--open);
     .player-card__panel {
       clip-path: circle(var(--moon-r) at 50% var(--moon-r));
       transition-duration: var(--t-move);
     }
-  }
-  .players-grid:is(:has(.player-card:hover), :has(:focus-visible)) {
-    .player-card__name { font-stretch: 62%; font-weight: 700; }
-    .player-card:not(:hover, :focus-visible, :has(:focus-visible)) .splash { opacity: 0.5; }
+    .splash picture { transform: translateY(-6%) scale(1.06); }
+    .player-card__name { transform: translateY(-2rem); }
   }
   .players-grid .player-card:focus-visible { outline-color: var(--blush); outline-offset: -5px; }
   .player-card__link:hover { background: var(--indigo); }
@@ -248,15 +221,16 @@
   }
 }
 
-/* ── Substitutes and staff: small discs ─────── */
-.bench {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
-  gap: 3rem 4rem;
-  margin-top: 3rem;
-}
+/* ── Staff: a large disc beside the text ─────── */
+.bench { margin-top: clamp(2rem, 4vw, 3rem); }
 .bench .player-card { gap: 1.25rem; overflow: visible; }
-@media (min-width: 20em) { .bench .player-card { flex-direction: row; align-items: center; gap: clamp(1.25rem, 3vw, 1.75rem); } }
-.bench .splash { flex: none; width: clamp(6rem, 30vw, 13rem); height: auto; aspect-ratio: 1; border-radius: 50%; }
+@media (min-width: 20em) { .bench .player-card { flex-direction: row; align-items: center; gap: clamp(1.25rem, 5vw, 5rem); } }
+.bench .splash { flex: none; width: clamp(7rem, 26vw, 22rem); height: auto; aspect-ratio: 1; border-radius: 50%; }
 .bench .splash::after { content: none; }
+.bench .player-card__status { color: var(--c-accent); }
 .bench .player-card__panel { margin: 0; padding: 0; background: none; color: var(--c-text); clip-path: none; }
+@media (min-width: 46em) {
+  .bench .player-card__gamertag { font-size: clamp(2.5rem, 6vw, 6rem); }
+  .bench .player-card__status { font-size: var(--fs-lead); }
+  .bench .player-card__details { font-size: var(--fs-body); }
+}

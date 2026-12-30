@@ -1,7 +1,7 @@
 import { MemoryRouter } from 'react-router-dom';
 import { render, screen } from '@testing-library/react';
 import Footer from './Footer';
-import { getTeamBySlug, teams } from '../../data/teams';
+import { team } from '../../data/team';
 
 // Smoke test: Footer renders in isolation inside a MemoryRouter (Link requires a
 // router context). Regressions pinned: the legal navigation landmark, both legal
@@ -34,22 +34,14 @@ describe('Footer', () => {
     ).toBeInTheDocument();
   });
 
-  it('links every team, and only teams that exist', () => {
+  it('links the one team by name and carries the notice Riot requires', () => {
     render(
       <MemoryRouter>
         <Footer />
       </MemoryRouter>,
     );
 
-    const slugs = screen
-      .getAllByRole('link')
-      .map((link) => link.getAttribute('href')!)
-      .filter((href) => href.startsWith('/teams/'))
-      .map((href) => href.replace('/teams/', ''));
-
-    expect(slugs).toHaveLength(teams.length);
-    for (const slug of slugs) {
-      expect(getTeamBySlug(slug), slug).toBeDefined();
-    }
+    expect(screen.getByRole('link', { name: team.name })).toHaveAttribute('href', '/team');
+    expect(screen.getByText(/Riot Games does not endorse or sponsor this project\.$/)).toBeInTheDocument();
   });
 });

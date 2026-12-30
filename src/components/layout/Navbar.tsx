@@ -3,7 +3,7 @@ import MoonMark from './MoonMark';
 
 const links = [
   { to: '/',        label: 'Home'     },
-  { to: '/teams',   label: 'Teams'    },
+  { to: '/team',    label: 'Team'     },
   { to: '/about',   label: 'Über uns' },
   { to: '/contact', label: 'Kontakt'  },
 ];

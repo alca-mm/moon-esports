@@ -1,12 +1,11 @@
 import Button from '../ui/Button';
 import SectionHeading from '../ui/SectionHeading';
-import { countPlayers, teams } from '../../data/teams';
+import { lineup, staff } from '../../data/team';
 
 const facts = [
   { label: 'Gegründet', value: '2022' },
   { label: 'Region', value: 'DACH' },
-  { label: 'Aktive Teams', value: teams.length },
-  { label: 'Spieler', value: teams.reduce((sum, team) => sum + countPlayers(team), 0) },
+  { label: 'Kader', value: `${lineup.length} Spieler, ${staff.length} Coach` },
 ];
 
 export default function AboutPreviewSection() {

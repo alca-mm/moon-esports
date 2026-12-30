@@ -1,4 +1,4 @@
-import { type Player, type PlayerSocials } from '../../types/teams';
+import { type Player, type PlayerSocials } from '../../types/team';
 import { Flag, SocialIcon } from '../ui/icons';
 import RoleBadge from './RoleBadge';
 import Splash from './Splash';
@@ -27,27 +27,31 @@ export default function PlayerCard({ player }: PlayerCardProps) {
   const country = player.nationality && countryNames[player.nationality];
   const details = [
     { label: 'Name', value: player.realName },
-    { label: 'Rolle', value: status && player.role },
     { label: 'Champion', value: player.champion },
     { label: 'Skin', value: player.skinName },
     { label: 'Herkunft', value: country ? <><Flag country={player.nationality!} />{country}</> : player.nationality },
     { label: 'Alter', value: player.age && `${player.age} Jahre` },
   ].filter(({ value }) => value);
 
+  // Without a link inside, the card itself takes focus so keyboards can open the panel.
+  // The coach's panel is always open.
+  const focusable = links.length === 0 && !player.staffRole;
+
   return (
-    // Without a link inside, the card itself takes focus so keyboards can open the panel.
     <div
       className="player-card"
       role="group"
       aria-label={player.gamertag}
-      tabIndex={links.length === 0 ? 0 : undefined}
+      tabIndex={focusable ? 0 : undefined}
+      // Firefox does not scroll to a card that peeks out from under the navbar.
+      onFocus={focusable ? (e) => e.currentTarget.scrollIntoView({ block: 'nearest' }) : undefined}
     >
-      <Splash player={player} wide={!status} />
+      <Splash player={player} wide />
 
       {/* Resting name: the panel rises over it and repeats it */}
       <div className="player-card__name" aria-hidden="true">{player.gamertag}</div>
 
-      {!status && player.role && <RoleBadge role={player.role} />}
+      {player.role && <RoleBadge role={player.role} substitute={player.isSubstitute} />}
 
       <div className="player-card__panel">
         <h3 className="player-card__gamertag">{player.gamertag}</h3>

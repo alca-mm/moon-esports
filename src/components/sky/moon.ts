@@ -1,4 +1,5 @@
 import type { SkyState } from './path';
+import type { AnyCanvas } from './stars';
 
 const VERTEX = `#version 300 es
 in vec2 a; void main() { gl_Position = vec4(a, 0., 1.); }`;
@@ -164,6 +165,7 @@ void main() {
 }`;
 
 type Rgb = [number, number, number];
+export interface SkyColours { top: Rgb; middle: Rgb; bottom: Rgb }
 
 export interface MoonFrame extends SkyState {
   /** Seconds, moves the threads of the corona. */
@@ -172,10 +174,12 @@ export interface MoonFrame extends SkyState {
   sun: number;
 }
 
-/** Returns the draw function. Throws when WebGL 2 is missing or the shader does not compile. */
-export async function createMoon(canvas: HTMLCanvasElement, atlas: ImageBitmap, sky: { top: Rgb; middle: Rgb; bottom: Rgb }) {
-  const gl = canvas.getContext('webgl2', { antialias: false, depth: false, powerPreference: 'low-power' });
-  if (!gl) throw new Error('WebGL 2 is not available');
+/** Throws when WebGL 2 is missing or the shader does not compile. */
+export async function createMoon(canvas: AnyCanvas, atlas: ImageBitmap, sky: SkyColours) {
+  // preserveDrawingBuffer: without it, WebKit shows an empty canvas as soon as the moon rests.
+  const context = (canvas as OffscreenCanvas).getContext('webgl2', { antialias: false, depth: false, preserveDrawingBuffer: true, powerPreference: 'low-power' });
+  if (!context) throw new Error('WebGL 2 is not available');
+  const gl = context; // for the functions below: never null
 
   const program = gl.createProgram();
   for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]] as const) {
@@ -185,7 +189,7 @@ export async function createMoon(canvas: HTMLCanvasElement, atlas: ImageBitmap, 
     gl.attachShader(program, shader);
   }
   gl.linkProgram(program);
-  // Compiling takes some 100 ms. Where the driver can do it in the background, do not block the page.
+  // Compiling takes some 100 ms. Where the driver can do it in the background, do not wait: it would hold up the page or the GPU process.
   const parallel = gl.getExtension('KHR_parallel_shader_compile');
   while (parallel && !gl.isContextLost() && !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) {
     await new Promise((resolve) => setTimeout(resolve, 30));
@@ -213,15 +217,16 @@ export async function createMoon(canvas: HTMLCanvasElement, atlas: ImageBitmap, 
   const [size, center, tint] = [at('size'), at('center'), at('tint')];
   const single = (['phase', 'eclipse', 'umbra', 'opacity', 'time', 'sun'] as const).map((key) => [key, at(key)] as const);
   const radius = at('radius');
-  gl.enable(gl.SCISSOR_TEST);
 
-  return (s: MoonFrame) => {
+  function draw(s: MoonFrame) {
     const { width, height } = canvas;
     const r = Math.max(1, s.r * Math.min(width, height));
     const x = s.x * width, y = (1 - s.y) * height;
     // Only the disc is shaded, and the corona around it when there is one.
     const reach = Math.ceil(r * (s.eclipse > 0.002 || s.sun ? 3.4 : 1) + 2);
     gl.viewport(0, 0, width, height);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.enable(gl.SCISSOR_TEST);
     gl.scissor(Math.floor(x - reach), Math.floor(y - reach), reach * 2, reach * 2);
     gl.uniform2f(size, width, height);
     gl.uniform2f(center, x, y);
@@ -229,5 +234,19 @@ export async function createMoon(canvas: HTMLCanvasElement, atlas: ImageBitmap, 
     gl.uniform3f(tint, s.red ** 2.2, s.green ** 2.2, s.blue ** 2.2);
     for (const [key, location] of single) gl.uniform1f(location, s[key]);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
-  };
+    gl.disable(gl.SCISSOR_TEST);
+  }
+
+  /** Returns a test: has the GPU finished everything drawn so far? */
+  function fence() {
+    const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)!;
+    gl.flush();
+    return () => {
+      const done = gl.getSyncParameter(sync, gl.SYNC_STATUS) === gl.SIGNALED;
+      if (done) gl.deleteSync(sync);
+      return done;
+    };
+  }
+
+  return { draw, fence };
 }
